@@ -539,9 +539,10 @@ export function renderResume(
     }
   };
 
+  const hasExplicitOrder = Array.isArray(sourceData && sourceData.order);
   let order = asList(d.order).filter((k) => S[k]);
-  if (!order.length) order = SECTION_ORDER;
-  else {
+  if (!order.length && !hasExplicitOrder) order = SECTION_ORDER;
+  else if (!hasExplicitOrder) {
     SECTION_ORDER.forEach((k) => {
       if (!order.includes(k) && k === "custom") order.push(k);
     });

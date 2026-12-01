@@ -170,3 +170,32 @@ export function formatResumeJSON(raw) {
 
   return formatted.join("\n");
 }
+
+/**
+ * Encode a JSON-serializable object into URL-safe Base64 (UTF-8 safe).
+ */
+export function encodeSharePayload(payload) {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Decode a URL-safe Base64 share payload back into an object.
+ */
+export function decodeSharePayload(encoded) {
+  const b64 = String(encoded || "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+  const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+  const bin = atob(b64 + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}

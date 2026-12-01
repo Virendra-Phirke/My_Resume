@@ -16,6 +16,8 @@ import { getPageSpec } from "./page-metrics.js";
 import { renderResume } from "./renderer.js";
 import { createProfileStore } from "./storage.js";
 import {
+  decodeSharePayload,
+  encodeSharePayload,
   formatResumeJSON,
   isObj,
   parseJsonRelaxed,
@@ -32,6 +34,7 @@ const formatSelect = $("resume-format");
 const profileSelect = $("profile-select");
 const densitySelect = $("density-select");
 const fontScaleSelect = $("font-scale-select");
+const fontFamilySelect = $("font-family-select");
 const accentColorInput = $("accent-color-input");
 const accentResetBtn = $("accent-reset-btn");
 const atsToggleBtn = $("ats-mode-btn");
@@ -46,6 +49,7 @@ const store = createProfileStore(DEFAULT_JSON);
 let activeFormatId = "original";
 let activeDensity = "standard";
 let activeFontScale = 100;
+let activeFontFamily = "default";
 let activeAccentColor = "";
 let activeExportMode = "visual";
 let activeGermanLang = "en";
@@ -117,6 +121,12 @@ function applyVisualPreferences() {
   resumeEl.dataset.density = activeDensity;
   densitySelect.value = activeDensity;
   fontScaleSelect.value = String(activeFontScale);
+  fontFamilySelect.value = activeFontFamily;
+  if (activeFontFamily && activeFontFamily !== "default") {
+    resumeEl.dataset.font = activeFontFamily;
+  } else {
+    delete resumeEl.dataset.font;
+  }
   document.documentElement.style.setProperty("--resume-font-scale", String(activeFontScale / 100));
   if (activeAccentColor) {
     resumeEl.dataset.customAccent = "true";
@@ -207,6 +217,16 @@ fontScaleSelect.addEventListener("change", () => {
     recomputePages();
     fit();
     refreshAnalyzerPane();
+  }
+});
+
+fontFamilySelect.addEventListener("change", () => {
+  activeFontFamily = fontFamilySelect.value || "default";
+  store.updateActive({ fontFamily: activeFontFamily });
+  applyVisualPreferences();
+  if (current) {
+    recomputePages();
+    fit();
   }
 });
 
@@ -672,6 +692,7 @@ function loadProfileIntoEditor(profile) {
   if (!profile) return;
   activeDensity = profile.density || "standard";
   activeFontScale = Number(profile.fontScale) || 100;
+  activeFontFamily = profile.fontFamily || "default";
   activeAccentColor = profile.accentColor || "";
   activeExportMode = profile.exportMode || "visual";
   activeGermanLang = profile.germanLang || "en";
@@ -794,6 +815,31 @@ $("copy-btn").onclick = async () => {
     ok ? "JSON copied to clipboard" : "Copy failed — select text and press Ctrl/Cmd+C.",
     ok ? "" : "error"
   );
+};
+
+$("share-link-btn").onclick = async () => {
+  closeMenus();
+  if (!current) return toast("Fix JSON errors before creating a share link.", "error");
+  try {
+    const encoded = encodeSharePayload({
+      formatId: activeFormatId,
+      density: activeDensity,
+      fontScale: activeFontScale,
+      fontFamily: activeFontFamily,
+      accentColor: activeAccentColor,
+      data: current
+    });
+    const shareUrl = location.origin + location.pathname + "#r=" + encoded;
+    const ok = await copyText(shareUrl);
+    if (!ok) return toast("Could not copy share URL.", "error");
+    toast(
+      shareUrl.length > 8000
+        ? "Share link copied (large resume — some browsers/apps may truncate long URLs)."
+        : "Shareable draft link copied to clipboard!"
+    );
+  } catch (err) {
+    toast("Could not encode share link: " + err.message, "error");
+  }
 };
 
 /* ---------------- AI Prompt Modal ---------------- */
@@ -1006,14 +1052,15 @@ async function handleWordExport() {
   try {
     const docxLib = await loadDocxLib();
     if (!docxLib) {
-      exportWordHtmlFallback(resumeEl, current, activeFormatId, fileName);
+      exportWordHtmlFallback(resumeEl, current, activeFormatId, fileName, activeFontFamily);
       toast("Word document (.doc) downloaded — ready for manual edits in Word or Google Docs");
       return;
     }
 
     const blob = await generateDocxBlob(docxLib, current, {
       formatId: activeFormatId,
-      germanLang: activeGermanLang
+      germanLang: activeGermanLang,
+      fontFamily: activeFontFamily
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1025,7 +1072,7 @@ async function handleWordExport() {
     toast("Word document (.docx) downloaded — ready for manual edits in Word or Google Docs");
   } catch (err) {
     toast("Docx generation failed, falling back to Word .doc: " + err.message, "warn");
-    exportWordHtmlFallback(resumeEl, current, activeFormatId, fileName);
+    exportWordHtmlFallback(resumeEl, current, activeFormatId, fileName, activeFontFamily);
   } finally {
     btn.disabled = false;
     lbl.textContent = oldText;
@@ -1309,7 +1356,34 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------------- Init ---------------- */
-loadProfileIntoEditor(store.getActiveProfile());
+function importShareHashIfPresent() {
+  if (!location.hash || !location.hash.startsWith("#r=")) return false;
+  try {
+    const payload = decodeSharePayload(location.hash.slice(3));
+    if (!payload || !isObj(payload.data)) return false;
+    const name = (str(payload.data.name).trim() || "Shared") + " (Shared)";
+    const created = store.createProfile(name, { copyCurrent: false });
+    store.updateActive({
+      json: formatResumeJSON(payload.data),
+      formatId: payload.formatId || "original",
+      density: payload.density || "standard",
+      fontScale: Number(payload.fontScale) || 100,
+      fontFamily: payload.fontFamily || "default",
+      accentColor: payload.accentColor || ""
+    });
+    history.replaceState(null, "", location.pathname + location.search);
+    loadProfileIntoEditor(store.getActiveProfile());
+    toast(`Imported shared resume into new profile “${created.name}”.`);
+    return true;
+  } catch (_) {
+    toast("Could not decode shared resume link.", "warn");
+    return false;
+  }
+}
+
+if (!importShareHashIfPresent()) {
+  loadProfileIntoEditor(store.getActiveProfile());
+}
 if (store.hasNewerDefaultTemplate()) {
   toast("Updated default template available via ⋯ → Reset to original (your edits were preserved).");
 }
@@ -1317,3 +1391,7 @@ updateCounter();
 if (window.innerWidth <= 960) setView("preview");
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 fit();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}

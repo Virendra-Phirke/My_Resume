@@ -17,6 +17,7 @@
       href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&display=swap">
   </noscript>
 
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./src/styles/app.css">
   <link rel="stylesheet" href="./src/styles/resume.css">
   <link rel="stylesheet" href="./src/styles/print.css">
@@ -190,6 +191,16 @@
       </select>
     </label>
 
+    <label class="format-picker" for="font-family-select"><span>Font</span>
+      <select id="font-family-select" class="ctrl-select" aria-label="Resume font family">
+        <option value="default" selected>Format Default</option>
+        <option value="calibri">Calibri / Carlito</option>
+        <option value="arial">Arial / Helvetica</option>
+        <option value="georgia">Georgia (Serif)</option>
+        <option value="system">System Sans</option>
+      </select>
+    </label>
+
     <div class="toolbar-group" title="Optional custom accent color (clear to use country default)">
       <input type="color" id="accent-color-input" class="ctrl-color" value="#1F3864" aria-label="Custom accent color">
       <button class="btn xs" id="accent-reset-btn" type="button" title="Reset to country default accent color" hidden>Reset color</button>
@@ -279,6 +290,9 @@
               <button type="button" id="copy-btn"><svg class="i">
                   <use href="#i-copy" />
                 </svg>Copy JSON</button>
+              <button type="button" id="share-link-btn"><svg class="i">
+                  <use href="#i-globe" />
+                </svg>Copy Share Link</button>
               <button type="button" id="load-btn"><svg class="i">
                   <use href="#i-up" />
                 </svg>Load .json file</button>

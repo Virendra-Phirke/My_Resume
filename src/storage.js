@@ -250,6 +250,7 @@ export function createProfileStore(defaultJson, storage = getBrowserStorage()) {
         germanLang: p.germanLang || "en",
         showGermanSignature: Boolean(p.showGermanSignature),
         fontScale: Number(p.fontScale) || 100,
+        fontFamily: p.fontFamily || "default",
         accentColor: p.accentColor || "",
         isDefaultTemplate: false,
         updatedAt: Date.now()

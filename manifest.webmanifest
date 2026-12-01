@@ -1,0 +1,9 @@
+{
+  "name": "Resume Builder",
+  "short_name": "ResumeBuilder",
+  "description": "JSON & Form-driven international resume builder with ATS analysis and Vector PDF / Word export.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e9ecf2",
+  "theme_color": "#1F3864"
+}

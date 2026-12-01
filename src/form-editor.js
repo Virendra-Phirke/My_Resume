@@ -186,10 +186,14 @@ export function renderFormEditor(container, sourceData, onChange) {
       const dn = makeEl("button", "btn xs", "↓");
       dn.type = "button";
       dn.onclick = () => { moveItem(data.experience, idx, 1); rerenderAndEmit(); };
+      const dup = makeEl("button", "btn xs", "⧉");
+      dup.type = "button";
+      dup.title = "Duplicate experience item";
+      dup.onclick = () => { data.experience.splice(idx + 1, 0, structuredClone(exp)); rerenderAndEmit(); };
       const rm = makeEl("button", "btn xs danger", "✕");
       rm.type = "button";
       rm.onclick = () => { data.experience.splice(idx, 1); rerenderAndEmit(); };
-      btns.append(up, dn, rm);
+      btns.append(up, dn, dup, rm);
       head.append(btns);
 
       const grid = makeEl("div", "form-grid");
@@ -233,10 +237,14 @@ export function renderFormEditor(container, sourceData, onChange) {
       const dn = makeEl("button", "btn xs", "↓");
       dn.type = "button";
       dn.onclick = () => { moveItem(data.projects, idx, 1); rerenderAndEmit(); };
+      const dup = makeEl("button", "btn xs", "⧉");
+      dup.type = "button";
+      dup.title = "Duplicate project item";
+      dup.onclick = () => { data.projects.splice(idx + 1, 0, structuredClone(p)); rerenderAndEmit(); };
       const rm = makeEl("button", "btn xs danger", "✕");
       rm.type = "button";
       rm.onclick = () => { data.projects.splice(idx, 1); rerenderAndEmit(); };
-      btns.append(up, dn, rm);
+      btns.append(up, dn, dup, rm);
       head.append(btns);
 
       const grid = makeEl("div", "form-grid");
@@ -500,30 +508,60 @@ export function renderFormEditor(container, sourceData, onChange) {
     body.appendChild(grid);
   });
 
-  // 12. Section Order
-  makeCard("order", "Section Order", (body) => {
+  // 12. Section Order & Visibility
+  makeCard("order", "Section Order & Visibility", (body) => {
     const activeOrder = Array.isArray(data.order) && data.order.length ? [...data.order] : [...SECTION_ORDER];
+    const hiddenSections = SECTION_ORDER.filter((s) => !activeOrder.includes(s));
+    const displayList = [...activeOrder, ...hiddenSections];
     const list = makeEl("div", "order-chip-list");
-    activeOrder.forEach((secName, idx) => {
+
+    displayList.forEach((secName) => {
+      const isVisible = activeOrder.includes(secName);
       const chip = makeEl("div", "order-chip");
-      chip.append(makeEl("span", "", secName));
-      const btns = makeEl("div", "form-item-btns");
-      const up = makeEl("button", "btn xs", "↑");
-      up.type = "button";
-      up.onclick = () => {
-        moveItem(activeOrder, idx, -1);
-        data.order = activeOrder;
+
+      const left = makeEl("label", "");
+      left.style.display = "inline-flex";
+      left.style.alignItems = "center";
+      left.style.gap = "7px";
+      left.style.cursor = "pointer";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = isVisible;
+      chk.addEventListener("change", () => {
+        let nextOrder = [...activeOrder];
+        if (chk.checked) {
+          if (!nextOrder.includes(secName)) nextOrder.push(secName);
+        } else {
+          nextOrder = nextOrder.filter((s) => s !== secName);
+        }
+        data.order = nextOrder;
         rerenderAndEmit();
-      };
-      const dn = makeEl("button", "btn xs", "↓");
-      dn.type = "button";
-      dn.onclick = () => {
-        moveItem(activeOrder, idx, 1);
-        data.order = activeOrder;
-        rerenderAndEmit();
-      };
-      btns.append(up, dn);
-      chip.append(btns);
+      });
+      left.append(chk, document.createTextNode(secName));
+      chip.append(left);
+
+      if (isVisible) {
+        const idx = activeOrder.indexOf(secName);
+        const btns = makeEl("div", "form-item-btns");
+        const up = makeEl("button", "btn xs", "↑");
+        up.type = "button";
+        up.onclick = () => {
+          moveItem(activeOrder, idx, -1);
+          data.order = activeOrder;
+          rerenderAndEmit();
+        };
+        const dn = makeEl("button", "btn xs", "↓");
+        dn.type = "button";
+        dn.onclick = () => {
+          moveItem(activeOrder, idx, 1);
+          data.order = activeOrder;
+          rerenderAndEmit();
+        };
+        btns.append(up, dn);
+        chip.append(btns);
+      } else {
+        chip.append(makeEl("span", "", "hidden"));
+      }
       list.append(chip);
     });
     const resetOrder = makeEl("button", "btn xs", "Use Country Default Order");

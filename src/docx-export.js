@@ -48,15 +48,23 @@ export function loadDocxLib() {
   return docxLibPromise;
 }
 
+export function resolveWordFontName(formatId, fontFamily = "default") {
+  if (fontFamily === "calibri") return "Calibri";
+  if (fontFamily === "arial") return "Arial";
+  if (fontFamily === "georgia") return "Georgia";
+  if (fontFamily === "system") return "Segoe UI";
+  return formatId === "original" || formatId === "uk" ? "Calibri" : "Arial";
+}
+
 /**
  * Fallback HTML-based Word Document (.doc) using dynamic page size & margins.
  */
-export function exportWordHtmlFallback(resumeEl, data, formatId, fileName) {
+export function exportWordHtmlFallback(resumeEl, data, formatId, fileName, fontFamily = "default") {
   const title = str(data && data.name ? data.name : "Resume");
   const contentHtml = resumeEl.querySelector(".content")
     ? resumeEl.querySelector(".content").innerHTML
     : resumeEl.innerHTML;
-  const fontName = formatId === "original" || formatId === "uk" ? "Calibri" : "Arial";
+  const fontName = resolveWordFontName(formatId, fontFamily);
   const pageSpec = getPageSpec(formatId);
   const sizeCss = `${pageSpec.widthPt.toFixed(1)}pt ${pageSpec.heightPt.toFixed(1)}pt`;
   const marginCss = pageSpec.marginsPt.map((m) => `${m.toFixed(2)}pt`).join(" ");
@@ -104,7 +112,7 @@ export function exportWordHtmlFallback(resumeEl, data, formatId, fileName) {
 export async function generateDocxBlob(
   docxLib,
   current,
-  { formatId = "original", germanLang = "en" } = {}
+  { formatId = "original", germanLang = "en", fontFamily = "default" } = {}
 ) {
   const presentation =
     formatId === "original"
@@ -114,8 +122,7 @@ export async function generateDocxBlob(
         });
   const d = presentation.data || current || {};
   const pageSpec = getPageSpec(formatId);
-  const isCalibri = formatId === "original" || formatId === "uk";
-  const fontName = isCalibri ? "Calibri" : "Arial";
+  const fontName = resolveWordFontName(formatId, fontFamily);
   const inkColor =
     formatId === "uk"
       ? "1e3a8a"
