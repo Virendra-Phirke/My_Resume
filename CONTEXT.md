@@ -19,4 +19,5 @@ Project overview and guidelines for AI assistants.
 - **Country Profiles (`resume-formats/`)**:
   - `countries/*.js`, `registry.js`, `shared/normalize-profile.js` — non-destructive presentation metadata and editorial guidance.
 - **Standalone Artifact**: `Virendra_Phirke_Resume.html` is a separate static resume artifact; leave untouched unless explicitly targeted.
-- **Tests**: Run `npm test` (`node --test tests/unit.test.mjs`) and `npm run check`.
+- **Tests**: Run `npm test` (`node --test tests/unit.test.mjs tests/dom-render.test.mjs`) and `npm run check`.
+- **Offline PWA**: `manifest.webmanifest` and `sw.js` provide installability and network-first offline caching.

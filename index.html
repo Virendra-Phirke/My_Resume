@@ -153,6 +153,7 @@
         <summary class="btn sm icon" title="Manage resume profiles" aria-label="Manage profiles"><svg class="i"><use href="#i-more" /></svg></summary>
         <div class="menu-list" role="menu">
           <button type="button" id="profile-new-btn"><svg class="i"><use href="#i-plus" /></svg>New / Duplicate profile</button>
+          <button type="button" id="profile-preset-btn"><svg class="i"><use href="#i-spark" /></svg>New from role preset…</button>
           <button type="button" id="profile-rename-btn"><svg class="i"><use href="#i-edit" /></svg>Rename current profile</button>
           <hr>
           <button type="button" id="backup-export-btn"><svg class="i"><use href="#i-save" /></svg>Export all profiles backup</button>
@@ -173,38 +174,60 @@
       <button class="btn sm" id="german-sig-btn" type="button" title="Toggle traditional Ort, Datum &amp; Signature line">Sig</button>
     </div>
 
-    <label class="format-picker" for="density-select"><span>Density</span>
-      <select id="density-select" class="ctrl-select" aria-label="Resume spacing density">
-        <option value="compact">Compact</option>
-        <option value="standard" selected>Standard</option>
-        <option value="relaxed">Relaxed</option>
-      </select>
-    </label>
+    <details class="menu" id="style-menu">
+      <summary class="btn sm" title="Customize density, font, scale, and accent color">Style</summary>
+      <div class="menu-list popover-panel" role="dialog" aria-label="Style customization">
+        <div class="popover-row">
+          <label for="density-select">Density</label>
+          <select id="density-select" class="ctrl-select" aria-label="Resume spacing density">
+            <option value="compact">Compact</option>
+            <option value="standard" selected>Standard</option>
+            <option value="relaxed">Relaxed</option>
+          </select>
+        </div>
+        <div class="popover-row">
+          <label for="font-scale-select">Scale</label>
+          <select id="font-scale-select" class="ctrl-select" aria-label="Resume font scale">
+            <option value="90">90%</option>
+            <option value="95">95%</option>
+            <option value="100" selected>100%</option>
+            <option value="105">105%</option>
+            <option value="110">110%</option>
+          </select>
+        </div>
+        <div class="popover-row">
+          <label for="font-family-select">Font</label>
+          <select id="font-family-select" class="ctrl-select" aria-label="Resume font family">
+            <option value="default" selected>Format Default</option>
+            <option value="calibri">Calibri / Carlito</option>
+            <option value="arial">Arial / Helvetica</option>
+            <option value="georgia">Georgia (Serif)</option>
+            <option value="system">System Sans</option>
+          </select>
+        </div>
+        <div class="popover-row">
+          <label for="accent-color-input">Accent</label>
+          <div class="toolbar-group">
+            <input type="color" id="accent-color-input" class="ctrl-color" value="#1F3864" aria-label="Custom accent color">
+            <button class="btn xs" id="accent-reset-btn" type="button" title="Reset to country default accent color" hidden>Reset</button>
+          </div>
+        </div>
+      </div>
+    </details>
 
-    <label class="format-picker" for="font-scale-select"><span>Scale</span>
-      <select id="font-scale-select" class="ctrl-select" aria-label="Resume font scale">
-        <option value="90">90%</option>
-        <option value="95">95%</option>
-        <option value="100" selected>100%</option>
-        <option value="105">105%</option>
-        <option value="110">110%</option>
-      </select>
-    </label>
-
-    <label class="format-picker" for="font-family-select"><span>Font</span>
-      <select id="font-family-select" class="ctrl-select" aria-label="Resume font family">
-        <option value="default" selected>Format Default</option>
-        <option value="calibri">Calibri / Carlito</option>
-        <option value="arial">Arial / Helvetica</option>
-        <option value="georgia">Georgia (Serif)</option>
-        <option value="system">System Sans</option>
-      </select>
-    </label>
-
-    <div class="toolbar-group" title="Optional custom accent color (clear to use country default)">
-      <input type="color" id="accent-color-input" class="ctrl-color" value="#1F3864" aria-label="Custom accent color">
-      <button class="btn xs" id="accent-reset-btn" type="button" title="Reset to country default accent color" hidden>Reset color</button>
-    </div>
+    <details class="menu" id="photo-menu">
+      <summary class="btn sm" title="Manage temporary profile photo">Photo</summary>
+      <div class="menu-list popover-panel" role="dialog" aria-label="Profile photo options">
+        <button type="button" id="photo-upload-btn"><svg class="i"><use href="#i-up" /></svg>Upload image file</button>
+        <button type="button" id="photo-url-btn"><svg class="i"><use href="#i-globe" /></svg>Load from image URL</button>
+        <div class="popover-row">
+          <label for="photo-crop">Crop</label>
+          <select id="photo-crop" class="ctrl-select" aria-label="Photo crop shape" title="Photo crop shape" hidden><option value="circle">Circle</option><option value="square">Square</option></select>
+        </div>
+        <button type="button" id="photo-remove-btn" hidden><svg class="i"><use href="#i-close" /></svg>Remove photo</button>
+      </div>
+    </details>
+    <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 
     <button class="btn sm" id="ats-mode-btn" type="button" aria-pressed="false"
       title="Toggle ATS Clean export mode (hides photos &amp; decorative banners for parsers)">
@@ -212,14 +235,6 @@
     </button>
 
     <button class="btn sm" id="guide-btn" type="button" title="View International Resume Formats &amp; ATS Guide"><svg class="i"><use href="#i-info" /></svg><span>Guide</span></button>
-
-    <div class="toolbar-group">
-      <button class="btn sm" id="photo-upload-btn" type="button" title="Add a temporary profile photo">Photo</button>
-      <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-      <select id="photo-crop" class="ctrl-select" aria-label="Photo crop shape" title="Photo crop shape" hidden><option value="circle">Circle</option><option value="square">Square</option></select>
-      <button class="btn sm" id="photo-url-btn" type="button" title="Load a photo from an image URL">URL</button>
-      <button class="btn sm" id="photo-remove-btn" type="button" title="Remove temporary photo" hidden>Remove</button>
-    </div>
 
     <button class="btn icon" id="theme-btn" type="button" title="Toggle light / dark" aria-label="Toggle theme"><svg
         class="i">
@@ -468,6 +483,25 @@
       <div class="guide-dialog-foot">
         <button class="btn" id="prompt-cancel-btn" type="button">Cancel</button>
         <button class="btn primary" id="prompt-copy-btn" type="button">Copy Prompt</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Role Preset Picker Modal -->
+  <dialog id="preset-modal" class="guide-dialog sm-dialog">
+    <div class="guide-dialog-card">
+      <div class="guide-dialog-head">
+        <div class="guide-dialog-title">
+          <svg class="i"><use href="#i-spark" /></svg>
+          <h2>Create Profile from Role Preset</h2>
+        </div>
+        <button class="btn icon sm" id="preset-close-btn" type="button" aria-label="Close preset picker"><svg class="i"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="guide-dialog-body">
+        <div id="preset-list" class="preset-grid"></div>
+      </div>
+      <div class="guide-dialog-foot">
+        <button class="btn" id="preset-cancel-btn" type="button">Cancel</button>
       </div>
     </div>
   </dialog>

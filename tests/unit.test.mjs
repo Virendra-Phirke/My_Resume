@@ -14,13 +14,17 @@ import {
   parseJsonRelaxed,
   formatResumeJSON,
   getFlatSkills,
-  sanitizeUrl
+  sanitizeUrl,
+  encodeSharePayload,
+  decodeSharePayload
 } from "../src/utils.js";
 import { getPageSpec, lengthToPt, parseMargins, ptToDxa } from "../src/page-metrics.js";
+import { resolveWordFontName } from "../src/docx-export.js";
 import { lint, evaluateCountryCompliance } from "../src/lint.js";
 import { analyzeJobDescription, analyzeBullets, extractAtsReadingOrder } from "../src/analyzer.js";
 import { createProfileStore } from "../src/storage.js";
 import { buildTailoringPrompt, buildCoverLetterPrompt } from "../src/ai-prompt.js";
+import { ROLE_PRESETS } from "../src/templates.js";
 
 test("all 7 country profiles resolve and unknown IDs fall back safely", () => {
   const ids = ["us", "uk", "canada", "australia", "germany", "uae", "india"];
@@ -258,4 +262,29 @@ test("Phase 5: ATS reading order, cover letter prompt, and profile backup export
   assert.equal(result.importedCount, 2);
   assert.equal(s2.listProfiles().length, 2);
   assert.throws(() => s2.importBackup("{}"), /Invalid backup/);
+});
+
+test("Phase 6: Share payload roundtrip with Unicode and Word font resolution", () => {
+  const payload = {
+    formatId: "germany",
+    fontFamily: "georgia",
+    data: { name: "Jörg Müller — Dev 🇩🇪", summary: "Built CI/CD pipelines." }
+  };
+  const encoded = encodeSharePayload(payload);
+  assert.ok(!encoded.includes("+") && !encoded.includes("/") && !encoded.includes("="));
+  const decoded = decodeSharePayload(encoded);
+  assert.deepEqual(decoded, payload);
+
+  assert.equal(resolveWordFontName("us", "default"), "Arial");
+  assert.equal(resolveWordFontName("uk", "default"), "Calibri");
+  assert.equal(resolveWordFontName("us", "georgia"), "Georgia");
+  assert.equal(resolveWordFontName("india", "system"), "Segoe UI");
+});
+
+test("Phase 7: Role starter presets pass schema lint with zero warnings", () => {
+  assert.ok(ROLE_PRESETS.length >= 3);
+  for (const preset of ROLE_PRESETS) {
+    assert.ok(preset.id && preset.label && preset.data);
+    assert.deepEqual(lint(preset.data), [], `Preset ${preset.id} had lint warnings`);
+  }
 });

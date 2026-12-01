@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   "./src/docx-export.js",
   "./src/analyzer.js",
   "./src/storage.js",
+  "./src/templates.js",
   "./src/lint.js",
   "./src/page-metrics.js",
   "./src/utils.js",

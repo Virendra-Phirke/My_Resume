@@ -15,6 +15,7 @@ import { evaluateCountryCompliance, lint } from "./lint.js";
 import { getPageSpec } from "./page-metrics.js";
 import { renderResume } from "./renderer.js";
 import { createProfileStore } from "./storage.js";
+import { ROLE_PRESETS } from "./templates.js";
 import {
   decodeSharePayload,
   encodeSharePayload,
@@ -520,6 +521,52 @@ $("ed-tab-form").onclick = () => setEditorTab("form");
 $("ed-tab-json").onclick = () => setEditorTab("json");
 $("ed-tab-analyzer").onclick = () => setEditorTab("analyzer");
 
+/* ---------------- Click-to-Edit Preview Linking ---------------- */
+const SECTION_TO_CARD = {
+  summary: "summary",
+  skills: "skills",
+  experience: "experience",
+  projects: "projects",
+  education: "education",
+  certifications: "certs-langs",
+  languages: "certs-langs",
+  github: "github",
+  custom: "custom",
+  referees: "intl"
+};
+
+resumeEl.addEventListener("click", (e) => {
+  if (e.target.closest("a, .profile-avatar-placeholder")) return;
+  const secEl = e.target.closest(".r-section-block[data-section]");
+  if (!secEl) return;
+  const secName = secEl.dataset.section;
+
+  // Ensure editor is visible (desktop & mobile)
+  $("editor").classList.remove("hidden");
+  $("toggle-editor").querySelector("span").textContent = "Hide Editor";
+  if (window.innerWidth <= 960) setView("edit");
+
+  if (activeEditorTab === "json") {
+    const searchKey = secName === "referees" ? '"referees"' : `"${secName}"`;
+    const idx = input.value.indexOf(searchKey);
+    if (idx >= 0) {
+      input.focus();
+      input.setSelectionRange(idx, idx + searchKey.length);
+      const lineNo = input.value.slice(0, idx).split("\n").length;
+      input.scrollTop = Math.max(0, (lineNo - 4) * 20);
+      return;
+    }
+  }
+
+  setEditorTab("form");
+  const cardId = SECTION_TO_CARD[secName] || "basics";
+  const card = formPane.querySelector(`details.form-card[data-card="${cardId}"]`);
+  if (card) {
+    card.open = true;
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+
 /* ---------------- ATS & JD Analyzer Pane ---------------- */
 function refreshAnalyzerPane() {
   if (!current) return;
@@ -714,12 +761,47 @@ profileSelect.addEventListener("change", () => {
 });
 
 $("profile-new-btn").onclick = () => {
+  closeMenus();
   const name = prompt("Name for the new resume profile:", "Tailored Role");
   if (!name) return;
   const created = store.createProfile(name, { copyCurrent: true });
   loadProfileIntoEditor(created);
   toast("Created profile “" + created.name + "”");
 };
+
+const presetModal = $("preset-modal");
+const presetList = $("preset-list");
+
+function openPresetPicker() {
+  closeMenus();
+  presetList.replaceChildren();
+  ROLE_PRESETS.forEach((preset) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-card";
+    const strong = document.createElement("strong");
+    strong.textContent = preset.label;
+    const small = document.createElement("small");
+    small.textContent = preset.description;
+    btn.append(strong, small);
+    btn.onclick = () => {
+      const created = store.createProfile(preset.label, { copyCurrent: false });
+      store.updateActive({ json: formatResumeJSON(preset.data) });
+      loadProfileIntoEditor(store.getActiveProfile());
+      presetModal.close();
+      toast(`Created profile from “${preset.label}” preset.`);
+    };
+    presetList.appendChild(btn);
+  });
+  presetModal.showModal();
+}
+
+$("profile-preset-btn").onclick = openPresetPicker;
+$("preset-close-btn").onclick = () => presetModal.close();
+$("preset-cancel-btn").onclick = () => presetModal.close();
+presetModal.addEventListener("click", (e) => {
+  if (e.target === presetModal) presetModal.close();
+});
 
 $("profile-rename-btn").onclick = () => {
   const active = store.getActiveProfile();
