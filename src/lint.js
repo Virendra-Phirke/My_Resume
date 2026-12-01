@@ -30,6 +30,24 @@ export function lint(d) {
     warnings.push("“skills” should be a list [ … ] or categorized object { … }");
   }
 
+  const checkUrlField = (val, label) => {
+    const s = str(val).trim();
+    if (s && !/^https?:\/\//i.test(s)) {
+      warnings.push(`${label} should start with https:// to stay clickable in PDF`);
+    }
+  };
+  if (isObj(d.contact)) {
+    ["websiteUrl", "linkedinUrl", "githubUrl", "portfolioUrl"].forEach((k) =>
+      checkUrlField(d.contact[k], `contact.${k}`)
+    );
+  }
+  if (isObj(d.github)) checkUrlField(d.github.url, "github.url");
+  asList(d.projects).forEach((p, i) => {
+    if (isObj(p) && (p.url || p.linkUrl)) {
+      checkUrlField(p.url || p.linkUrl, `projects[${i}].url`);
+    }
+  });
+
   return warnings;
 }
 

@@ -309,14 +309,20 @@ export function renderResume(
   }
 
   const sectionRoot = mainCol;
+  const makeSection = (name) => {
+    const sec = el("section", "r-section-block");
+    sec.dataset.section = name;
+    sec.setAttribute("tabindex", "0");
+    sec.setAttribute("aria-label", `Edit ${name} section`);
+    return sec;
+  };
 
   /* ----- sections ----- */
   const S = {
     summary() {
       const summaryText = d.summary || d.profile;
       if (!summaryText) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "summary";
+      const sec = makeSection("summary");
       add(sec, el("div", "r-h", H.summary));
       add(sec, el("div", "r-summary r-item-block", asText(summaryText, " ")));
       add(sectionRoot, sec);
@@ -325,8 +331,7 @@ export function renderResume(
       if (formatId === "uae") return; // rendered in UAE sidebar
       const skillData = d.skills || d.technicalSkills;
       if (!asList(skillData).length && !isObj(skillData)) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "skills";
+      const sec = makeSection("skills");
       add(sec, el("div", "r-h", H.skills));
       const block = el("div", "r-skills-block r-item-block");
       if (formatId === "uk" || formatId === "canada" || formatId === "australia") {
@@ -358,8 +363,7 @@ export function renderResume(
     experience() {
       const items = asList(d.experience || d.workExperience).filter(isObj);
       if (!items.length) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "experience";
+      const sec = makeSection("experience");
       add(sec, el("div", "r-h", H.experience));
       items.forEach((x) => {
         const item = el("div", "r-exp-item r-item-block");
@@ -389,8 +393,7 @@ export function renderResume(
     projects() {
       const items = asList(d.projects).filter(isObj);
       if (!items.length) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "projects";
+      const sec = makeSection("projects");
       add(sec, el("div", "r-h", H.projects));
       items.forEach((p) => {
         const item = el("div", "r-proj-item r-item-block");
