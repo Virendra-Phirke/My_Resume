@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   "./src/form-editor.js",
   "./src/docx-export.js",
   "./src/analyzer.js",
+  "./src/diff.js",
   "./src/storage.js",
   "./src/templates.js",
   "./src/lint.js",

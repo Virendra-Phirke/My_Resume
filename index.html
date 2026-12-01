@@ -154,6 +154,7 @@
         <div class="menu-list" role="menu">
           <button type="button" id="profile-new-btn"><svg class="i"><use href="#i-plus" /></svg>New / Duplicate profile</button>
           <button type="button" id="profile-preset-btn"><svg class="i"><use href="#i-spark" /></svg>New from role preset…</button>
+          <button type="button" id="profile-compare-btn"><svg class="i"><use href="#i-eye" /></svg>Compare profiles…</button>
           <button type="button" id="profile-rename-btn"><svg class="i"><use href="#i-edit" /></svg>Rename current profile</button>
           <hr>
           <button type="button" id="backup-export-btn"><svg class="i"><use href="#i-save" /></svg>Export all profiles backup</button>
@@ -502,6 +503,29 @@
       </div>
       <div class="guide-dialog-foot">
         <button class="btn" id="preset-cancel-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Compare Profiles Modal -->
+  <dialog id="compare-modal" class="guide-dialog sm-dialog">
+    <div class="guide-dialog-card">
+      <div class="guide-dialog-head">
+        <div class="guide-dialog-title">
+          <svg class="i"><use href="#i-eye" /></svg>
+          <h2>Compare Resume Profiles</h2>
+        </div>
+        <button class="btn icon sm" id="compare-close-btn" type="button" aria-label="Close comparison"><svg class="i"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="guide-dialog-body">
+        <div class="form-field">
+          <label for="compare-base-select">Compare current profile against:</label>
+          <select id="compare-base-select" class="ctrl-select"></select>
+        </div>
+        <div id="compare-results" class="compare-list"></div>
+      </div>
+      <div class="guide-dialog-foot">
+        <button class="btn primary" id="compare-done-btn" type="button">Done</button>
       </div>
     </div>
   </dialog>

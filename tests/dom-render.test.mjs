@@ -186,6 +186,14 @@ test("renderResume sanitizes unsafe URLs and respects explicit section visibilit
   assert.ok(links.every((a) => !String(a.href || "").startsWith("javascript:")));
   assert.ok(!container.textContent.includes("Key Achievements"));
   assert.ok(!container.textContent.includes("QuizMaster"));
+
+  // Every rendered section block exposes keyboard focusability + aria-label
+  const sections = container.querySelectorAll(".r-section-block");
+  assert.ok(sections.length >= 2);
+  sections.forEach((sec) => {
+    assert.equal(sec.getAttribute("tabindex"), "0");
+    assert.ok(sec.getAttribute("aria-label").startsWith("Edit "));
+  });
 });
 
 test("renderFormEditor builds all 12 cards, duplicates items, and toggles section visibility", () => {

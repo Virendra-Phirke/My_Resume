@@ -1211,6 +1211,38 @@ kbd {
     outline: 1.5px dashed rgba(31, 56, 100, 0.35);
     outline-offset: 3px;
   }
+
+  .page .r-section-block[data-section]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compare-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: var(--panel-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.compare-item.added {
+  border-left: 3px solid var(--ok);
+}
+
+.compare-item.removed {
+  border-left: 3px solid var(--danger);
+}
+
+.compare-item.changed {
+  border-left: 3px solid var(--accent);
 }
 
 /* ---------- responsive ---------- */

@@ -298,8 +298,13 @@ export function createProfileStore(defaultJson, storage = getBrowserStorage()) {
     return history.length > 1;
   }
 
+  function getProfileById(id) {
+    return state.profiles.find((p) => p.id === id) || null;
+  }
+
   return {
     getActiveProfile,
+    getProfileById,
     listProfiles,
     updateActive,
     switchProfile,

@@ -5,6 +5,7 @@
 import { RESUME_FORMATS } from "../resume-formats/registry.js";
 import { analyzeJobDescription, extractAtsReadingOrder } from "./analyzer.js";
 import { buildCoverLetterPrompt, buildTailoringPrompt } from "./ai-prompt.js";
+import { diffProfiles } from "./diff.js";
 import {
   exportWordHtmlFallback,
   generateDocxBlob,
@@ -535,10 +536,7 @@ const SECTION_TO_CARD = {
   referees: "intl"
 };
 
-resumeEl.addEventListener("click", (e) => {
-  if (e.target.closest("a, .profile-avatar-placeholder")) return;
-  const secEl = e.target.closest(".r-section-block[data-section]");
-  if (!secEl) return;
+function jumpToPreviewSection(secEl) {
   const secName = secEl.dataset.section;
 
   // Ensure editor is visible (desktop & mobile)
@@ -565,6 +563,20 @@ resumeEl.addEventListener("click", (e) => {
     card.open = true;
     card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+}
+
+resumeEl.addEventListener("click", (e) => {
+  if (e.target.closest("a, .profile-avatar-placeholder")) return;
+  const secEl = e.target.closest(".r-section-block[data-section]");
+  if (secEl) jumpToPreviewSection(secEl);
+});
+
+resumeEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const secEl = e.target.closest(".r-section-block[data-section]");
+  if (!secEl) return;
+  e.preventDefault();
+  jumpToPreviewSection(secEl);
 });
 
 /* ---------------- ATS & JD Analyzer Pane ---------------- */
@@ -801,6 +813,70 @@ $("preset-close-btn").onclick = () => presetModal.close();
 $("preset-cancel-btn").onclick = () => presetModal.close();
 presetModal.addEventListener("click", (e) => {
   if (e.target === presetModal) presetModal.close();
+});
+
+/* ---------------- Compare Profiles Modal ---------------- */
+const compareModal = $("compare-modal");
+const compareSelect = $("compare-base-select");
+const compareResults = $("compare-results");
+
+function renderProfileComparison() {
+  if (!current) return;
+  const baseId = compareSelect.value;
+  let baseData = {};
+  if (baseId === "__default__") {
+    baseData = parseJsonRelaxed(DEFAULT_JSON).data;
+  } else {
+    const prof = store.getProfileById(baseId);
+    try {
+      baseData = prof ? parseJsonRelaxed(prof.json).data : {};
+    } catch (_) {
+      baseData = {};
+    }
+  }
+  const { identical, changes } = diffProfiles(baseData, current);
+  compareResults.replaceChildren();
+  if (identical) {
+    const msg = document.createElement("div");
+    msg.className = "compare-item";
+    msg.textContent = "No content differences found between these two versions.";
+    compareResults.appendChild(msg);
+    return;
+  }
+  changes.forEach((ch) => {
+    const item = document.createElement("div");
+    item.className = "compare-item " + ch.kind;
+    const title = document.createElement("strong");
+    title.textContent = ch.section + ": ";
+    item.append(title, document.createTextNode(ch.detail));
+    compareResults.appendChild(item);
+  });
+}
+
+$("profile-compare-btn").onclick = () => {
+  closeMenus();
+  const active = store.getActiveProfile();
+  compareSelect.replaceChildren();
+  store.listProfiles().forEach((p) => {
+    if (active && p.id === active.id) return;
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    compareSelect.appendChild(opt);
+  });
+  const defOpt = document.createElement("option");
+  defOpt.value = "__default__";
+  defOpt.textContent = "Original Default Template";
+  compareSelect.appendChild(defOpt);
+  renderProfileComparison();
+  compareModal.showModal();
+};
+
+compareSelect.addEventListener("change", renderProfileComparison);
+$("compare-close-btn").onclick = () => compareModal.close();
+$("compare-done-btn").onclick = () => compareModal.close();
+compareModal.addEventListener("click", (e) => {
+  if (e.target === compareModal) compareModal.close();
 });
 
 $("profile-rename-btn").onclick = () => {

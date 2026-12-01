@@ -27,9 +27,8 @@ Keep the existing JSON schema as the canonical content model. Country profiles m
 
 ## Remaining release verification
 
-- Test the selector, mobile toolbar, page dimensions, print preview, and both PDF paths in a real browser.
-- Verify no clipping or page-break regressions for all seven profiles.
-- Verify JSON import/export, reset, local storage, theme, zoom, and existing editor controls.
+- Unit and DOM rendering regression suites (`npm test`, `npm run check`) now automatically verify all 7 country profiles + `original`, `resolveResumePresentation`, Letter vs A4 page metrics, `headingsDE`, `lint`, `analyzer`, `diffProfiles`, `storage`, `form-editor`, and SVG/DOM/CSS integrity.
+- Manual/live browser verification still recommended before release: inspect print preview, Vector PDF selectable text/links, `.docx` output, and mobile toolbar/tabs in Chrome.
 
 ## Country profile principles
 

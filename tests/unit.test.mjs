@@ -25,6 +25,7 @@ import { analyzeJobDescription, analyzeBullets, extractAtsReadingOrder } from ".
 import { createProfileStore } from "../src/storage.js";
 import { buildTailoringPrompt, buildCoverLetterPrompt } from "../src/ai-prompt.js";
 import { ROLE_PRESETS } from "../src/templates.js";
+import { diffProfiles } from "../src/diff.js";
 
 test("all 7 country profiles resolve and unknown IDs fall back safely", () => {
   const ids = ["us", "uk", "canada", "australia", "germany", "uae", "india"];
@@ -287,4 +288,30 @@ test("Phase 7: Role starter presets pass schema lint with zero warnings", () => 
     assert.ok(preset.id && preset.label && preset.data);
     assert.deepEqual(lint(preset.data), [], `Preset ${preset.id} had lint warnings`);
   }
+});
+
+test("Phase 8: diffProfiles detects changes and lint flags non-https URL fields", () => {
+  const base = {
+    name: "Jane",
+    skills: [{ label: "Tech", value: "Python, SQL" }],
+    experience: [{ role: "Analyst", company: "A", bullets: ["One"] }]
+  };
+  const target = {
+    name: "Jane Doe",
+    skills: [{ label: "Tech", value: "Python, TypeScript" }],
+    experience: [{ role: "Senior Analyst", company: "A", bullets: ["One"] }]
+  };
+  const diff = diffProfiles(base, target);
+  assert.equal(diff.identical, false);
+  assert.ok(diff.changes.some((c) => c.section === "Name"));
+  assert.ok(diff.changes.some((c) => c.section === "Skills Added" && c.detail.includes("TypeScript")));
+  assert.ok(diff.changes.some((c) => c.section === "Skills Removed" && c.detail.includes("SQL")));
+  assert.ok(diff.changes.some((c) => c.section === "Experience Added"));
+
+  const urlWarns = lint({
+    contact: { websiteUrl: "example.com" },
+    projects: [{ title: "App", url: "app.dev" }]
+  });
+  assert.equal(urlWarns.length, 2);
+  assert.ok(urlWarns[0].includes("https://"));
 });

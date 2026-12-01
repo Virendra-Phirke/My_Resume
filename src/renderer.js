@@ -423,8 +423,7 @@ export function renderResume(
     education() {
       const items = asList(d.education).filter(isObj);
       if (!items.length) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "education";
+      const sec = makeSection("education");
       add(sec, el("div", "r-h", H.education));
       items.forEach((e) => {
         const item = el("div", "r-edu-item r-item-block");
@@ -457,8 +456,7 @@ export function renderResume(
     certifications() {
       const items = asList(d.certifications);
       if (!items.length) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "certifications";
+      const sec = makeSection("certifications");
       add(sec, el("div", "r-h", H.certifications));
       const block = el("div", "r-cert-block r-item-block");
       const ul = el("ul", "r-ul bold");
@@ -479,8 +477,7 @@ export function renderResume(
     github() {
       const g = d.github;
       if (!isObj(g) || !(g.link || g.text || g.url)) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "github";
+      const sec = makeSection("github");
       add(sec, el("div", "r-h", H.github));
       const row = el("div", "r-github r-item-block");
       if (g.link) add(row, linkNode(str(g.link), g.url, "gh"));
@@ -492,8 +489,7 @@ export function renderResume(
       if (formatId === "germany" || formatId === "uae") return; // rendered in sidebar
       const items = asList(d.languages);
       if (!items.length) return;
-      const sec = el("section", "r-section-block");
-      sec.dataset.section = "languages";
+      const sec = makeSection("languages");
       add(sec, el("div", "r-h", H.languages));
       const block = el("div", "r-lang-block r-item-block");
       const row = el("div", "r-lang");
@@ -509,8 +505,7 @@ export function renderResume(
     custom() {
       asList(d.custom).forEach((secData) => {
         if (!isObj(secData)) return;
-        const sec = el("section", "r-section-block");
-        sec.dataset.section = "custom";
+        const sec = makeSection("custom");
         add(
           sec,
           el(
@@ -553,8 +548,7 @@ export function renderResume(
   order.forEach((k) => S[k]());
 
   if (formatId === "australia" || (formatId === "uk" && str(d.referees).trim())) {
-    const sec = el("section", "r-section-block");
-    sec.dataset.section = "referees";
+    const sec = makeSection("referees");
     add(sec, el("div", "r-h", H.referees || "Referees"));
     add(sec, el("div", "r-referees-box r-item-block", str(d.referees || "Available upon request")));
     add(sectionRoot, sec);
