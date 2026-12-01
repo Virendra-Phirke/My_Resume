@@ -154,9 +154,13 @@
           <button type="button" id="profile-new-btn"><svg class="i"><use href="#i-plus" /></svg>New / Duplicate profile</button>
           <button type="button" id="profile-rename-btn"><svg class="i"><use href="#i-edit" /></svg>Rename current profile</button>
           <hr>
+          <button type="button" id="backup-export-btn"><svg class="i"><use href="#i-save" /></svg>Export all profiles backup</button>
+          <button type="button" id="backup-import-btn"><svg class="i"><use href="#i-up" /></svg>Import profiles backup</button>
+          <hr>
           <button type="button" id="profile-delete-btn"><svg class="i"><use href="#i-close" /></svg>Delete current profile</button>
         </div>
       </details>
+      <input type="file" id="backup-file-input" accept=".json,application/json" hidden>
     </div>
 
     <label class="format-picker" for="resume-format"><span>Format</span><select id="resume-format" aria-label="Resume country format">
@@ -175,6 +179,21 @@
         <option value="relaxed">Relaxed</option>
       </select>
     </label>
+
+    <label class="format-picker" for="font-scale-select"><span>Scale</span>
+      <select id="font-scale-select" class="ctrl-select" aria-label="Resume font scale">
+        <option value="90">90%</option>
+        <option value="95">95%</option>
+        <option value="100" selected>100%</option>
+        <option value="105">105%</option>
+        <option value="110">110%</option>
+      </select>
+    </label>
+
+    <div class="toolbar-group" title="Optional custom accent color (clear to use country default)">
+      <input type="color" id="accent-color-input" class="ctrl-color" value="#1F3864" aria-label="Custom accent color">
+      <button class="btn xs" id="accent-reset-btn" type="button" title="Reset to country default accent color" hidden>Reset color</button>
+    </div>
 
     <button class="btn sm" id="ats-mode-btn" type="button" aria-pressed="false"
       title="Toggle ATS Clean export mode (hides photos &amp; decorative banners for parsers)">
@@ -325,6 +344,7 @@
         <button class="btn icon sm" id="guide-close-btn" type="button" aria-label="Close guide"><svg class="i"><use href="#i-close" /></svg></button>
       </div>
       <div class="guide-dialog-body">
+        <div id="guide-dynamic"></div>
         <div class="guide-table-wrap">
           <table class="guide-table">
             <thead>

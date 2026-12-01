@@ -8,7 +8,7 @@
   color: #333;
   padding: var(--resume-page-padding, 43.15pt 57.6pt 39.6pt 57.6pt);
   font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
-  font-size: 10pt;
+  font-size: calc(10pt * var(--resume-font-scale, 1));
   line-height: 1.2207;
   box-shadow: 0 2px 16px rgba(0, 0, 0, .18);
   box-sizing: border-box;
