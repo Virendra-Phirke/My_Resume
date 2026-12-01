@@ -199,3 +199,40 @@ export function decodeSharePayload(encoded) {
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+
+/**
+ * Safely prepend https:// to URL fields missing a protocol (skipping unsafe schemes).
+ * Returns { data: clonedResumeData, fixedCount }.
+ */
+export function normalizeResumeUrls(source) {
+  if (!isObj(source)) return { data: source, fixedCount: 0 };
+  const data = structuredClone(source);
+  let fixedCount = 0;
+
+  const fixField = (obj, key) => {
+    if (!isObj(obj) || typeof obj[key] !== "string") return;
+    const raw = obj[key].trim();
+    if (!raw) return;
+    if (/^(https?:\/\/|mailto:)/i.test(raw)) return;
+    if (/^(javascript|data|vbscript|file):/i.test(raw)) return;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(raw)) {
+      obj[key] = "https://" + raw;
+      fixedCount++;
+    }
+  };
+
+  if (isObj(data.contact)) {
+    ["websiteUrl", "linkedinUrl", "githubUrl", "portfolioUrl"].forEach((k) =>
+      fixField(data.contact, k)
+    );
+  }
+  if (isObj(data.github)) fixField(data.github, "url");
+  if (Array.isArray(data.projects)) {
+    data.projects.forEach((p) => {
+      fixField(p, "url");
+      fixField(p, "linkUrl");
+    });
+  }
+
+  return { data, fixedCount };
+}

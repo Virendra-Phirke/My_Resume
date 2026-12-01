@@ -16,7 +16,8 @@ import {
   getFlatSkills,
   sanitizeUrl,
   encodeSharePayload,
-  decodeSharePayload
+  decodeSharePayload,
+  normalizeResumeUrls
 } from "../src/utils.js";
 import { getPageSpec, lengthToPt, parseMargins, ptToDxa } from "../src/page-metrics.js";
 import { resolveWordFontName } from "../src/docx-export.js";
@@ -314,4 +315,24 @@ test("Phase 8: diffProfiles detects changes and lint flags non-https URL fields"
   });
   assert.equal(urlWarns.length, 2);
   assert.ok(urlWarns[0].includes("https://"));
+});
+
+test("Phase 9: normalizeResumeUrls fixes bare domains while skipping unsafe schemes", () => {
+  const input = {
+    contact: {
+      websiteUrl: "itsvirendra.in",
+      linkedinUrl: "https://linkedin.com/in/vp",
+      githubUrl: "javascript:alert(1)"
+    },
+    github: { url: "github.com/vp" },
+    projects: [{ title: "P1", url: "demo.app/live" }]
+  };
+  const { data, fixedCount } = normalizeResumeUrls(input);
+  assert.equal(fixedCount, 3);
+  assert.equal(data.contact.websiteUrl, "https://itsvirendra.in");
+  assert.equal(data.contact.linkedinUrl, "https://linkedin.com/in/vp");
+  assert.equal(data.contact.githubUrl, "javascript:alert(1)");
+  assert.equal(data.github.url, "https://github.com/vp");
+  assert.equal(data.projects[0].url, "https://demo.app/live");
+  assert.deepEqual(lint({ contact: { websiteUrl: data.contact.websiteUrl } }), []);
 });

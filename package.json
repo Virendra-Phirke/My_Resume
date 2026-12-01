@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Zero-build modular JSON & Form-driven international resume builder with ATS analysis and Vector PDF / Word (.docx) export.",
   "scripts": {
-    "test": "node --test tests/unit.test.mjs tests/dom-render.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/dom-render.test.mjs tests/docx-export.test.mjs",
     "check": "node --check src/app.js && node --check src/renderer.js && node --check src/form-editor.js && node --check src/docx-export.js && node --check src/analyzer.js && node --check src/diff.js && node --check src/storage.js && node --check src/templates.js && node --check src/lint.js && node --check src/page-metrics.js && node --check src/utils.js && node --check src/ai-prompt.js"
   }
 }

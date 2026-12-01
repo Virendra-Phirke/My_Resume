@@ -22,6 +22,7 @@ import {
   encodeSharePayload,
   formatResumeJSON,
   isObj,
+  normalizeResumeUrls,
   parseJsonRelaxed,
   str
 } from "./utils.js";
@@ -947,6 +948,21 @@ input.addEventListener("input", () => {
   inputTimer = setTimeout(() => apply(input.value), 300);
 });
 
+input.addEventListener("paste", (e) => {
+  const pasted = e.clipboardData && e.clipboardData.getData("text");
+  if (!pasted || !pasted.includes("```")) return;
+  const replacingAll =
+    input.selectionStart === 0 && input.selectionEnd === input.value.length;
+  if (!replacingAll && input.value.trim() !== "") return;
+  try {
+    const formatted = formatResumeJSON(pasted);
+    e.preventDefault();
+    input.value = formatted;
+    apply(formatted);
+    toast("Stripped markdown code fences and formatted pasted JSON.");
+  } catch (_) {}
+});
+
 $("undo-btn").onclick = () => {
   const prev = store.undoSnapshot();
   if (!prev) return;
@@ -998,6 +1014,17 @@ $("share-link-btn").onclick = async () => {
   } catch (err) {
     toast("Could not encode share link: " + err.message, "error");
   }
+};
+
+$("fix-urls-btn").onclick = () => {
+  closeMenus();
+  if (!current) return toast("Fix JSON errors first.", "error");
+  const { data, fixedCount } = normalizeResumeUrls(current);
+  if (!fixedCount) return toast("All resume URLs already include a valid protocol.");
+  const formatted = formatResumeJSON(data);
+  input.value = formatted;
+  apply(formatted);
+  toast(`Added https:// to ${fixedCount} URL field(s).`);
 };
 
 /* ---------------- AI Prompt Modal ---------------- */
