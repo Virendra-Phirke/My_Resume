@@ -3,8 +3,8 @@
  */
 
 import { RESUME_FORMATS } from "../resume-formats/registry.js";
-import { analyzeJobDescription } from "./analyzer.js";
-import { buildTailoringPrompt } from "./ai-prompt.js";
+import { analyzeJobDescription, extractAtsReadingOrder } from "./analyzer.js";
+import { buildCoverLetterPrompt, buildTailoringPrompt } from "./ai-prompt.js";
 import {
   exportWordHtmlFallback,
   generateDocxBlob,
@@ -31,6 +31,9 @@ const resumeEl = $("resume");
 const formatSelect = $("resume-format");
 const profileSelect = $("profile-select");
 const densitySelect = $("density-select");
+const fontScaleSelect = $("font-scale-select");
+const accentColorInput = $("accent-color-input");
+const accentResetBtn = $("accent-reset-btn");
 const atsToggleBtn = $("ats-mode-btn");
 const germanyControls = $("germany-controls");
 const germanLangBtn = $("german-lang-btn");
@@ -42,6 +45,8 @@ const store = createProfileStore(DEFAULT_JSON);
 
 let activeFormatId = "original";
 let activeDensity = "standard";
+let activeFontScale = 100;
+let activeAccentColor = "";
 let activeExportMode = "visual";
 let activeGermanLang = "en";
 let showGermanSignature = false;
@@ -50,6 +55,7 @@ let current = null;
 let lastPages = 1;
 let errPos = null;
 let lastJdText = "";
+let promptMode = "resume";
 
 /* ---------------- Notifications & Status ---------------- */
 function setStatus(msg, kind) {
@@ -110,6 +116,19 @@ function updateGermanyControlsVisibility() {
 function applyVisualPreferences() {
   resumeEl.dataset.density = activeDensity;
   densitySelect.value = activeDensity;
+  fontScaleSelect.value = String(activeFontScale);
+  document.documentElement.style.setProperty("--resume-font-scale", String(activeFontScale / 100));
+  if (activeAccentColor) {
+    resumeEl.dataset.customAccent = "true";
+    document.documentElement.style.setProperty("--resume-custom-ink", activeAccentColor);
+    accentColorInput.value = activeAccentColor;
+    accentResetBtn.hidden = false;
+  } else {
+    delete resumeEl.dataset.customAccent;
+    document.documentElement.style.removeProperty("--resume-custom-ink");
+    accentColorInput.value = "#1F3864";
+    accentResetBtn.hidden = true;
+  }
   document.documentElement.setAttribute("data-export-mode", activeExportMode);
   atsToggleBtn.classList.toggle("active", activeExportMode === "ats");
   atsToggleBtn.setAttribute("aria-pressed", String(activeExportMode === "ats"));
@@ -178,6 +197,30 @@ densitySelect.addEventListener("change", () => {
     fit();
     refreshAnalyzerPane();
   }
+});
+
+fontScaleSelect.addEventListener("change", () => {
+  activeFontScale = Number(fontScaleSelect.value) || 100;
+  store.updateActive({ fontScale: activeFontScale });
+  applyVisualPreferences();
+  if (current) {
+    recomputePages();
+    fit();
+    refreshAnalyzerPane();
+  }
+});
+
+accentColorInput.addEventListener("input", () => {
+  activeAccentColor = accentColorInput.value;
+  store.updateActive({ accentColor: activeAccentColor });
+  applyVisualPreferences();
+});
+
+accentResetBtn.addEventListener("click", () => {
+  activeAccentColor = "";
+  store.updateActive({ accentColor: "" });
+  applyVisualPreferences();
+  toast("Restored country default accent color");
 });
 
 atsToggleBtn.addEventListener("click", () => {
@@ -595,6 +638,19 @@ function refreshAnalyzerPane() {
   }
 
   root.appendChild(jdBox);
+
+  // 4. ATS Plain-Text Reading Order Preview
+  const atsBox = document.createElement("div");
+  atsBox.className = "analyzer-box";
+  const atsH = document.createElement("h3");
+  atsH.textContent = "ATS Plain-Text Extraction Order";
+  atsBox.appendChild(atsH);
+  const pre = document.createElement("pre");
+  pre.className = "ats-preview-pre";
+  pre.textContent = extractAtsReadingOrder(current, activeFormatId);
+  atsBox.appendChild(pre);
+  root.appendChild(atsBox);
+
   analyzerPane.replaceChildren(root);
 }
 
@@ -615,6 +671,8 @@ function refreshProfileSelect() {
 function loadProfileIntoEditor(profile) {
   if (!profile) return;
   activeDensity = profile.density || "standard";
+  activeFontScale = Number(profile.fontScale) || 100;
+  activeAccentColor = profile.accentColor || "";
   activeExportMode = profile.exportMode || "visual";
   activeGermanLang = profile.germanLang || "en";
   showGermanSignature = Boolean(profile.showGermanSignature);
@@ -654,6 +712,7 @@ $("profile-rename-btn").onclick = () => {
 };
 
 $("profile-delete-btn").onclick = () => {
+  closeMenus();
   const active = store.getActiveProfile();
   if (store.listProfiles().length <= 1) {
     return toast("At least one resume profile must remain.", "warn");
@@ -663,6 +722,42 @@ $("profile-delete-btn").onclick = () => {
     loadProfileIntoEditor(store.getActiveProfile());
     toast("Profile deleted.");
   }
+};
+
+$("backup-export-btn").onclick = () => {
+  closeMenus();
+  const json = store.exportAllBackup();
+  const blob = new Blob([json], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "resume-builder-backup.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Exported all profiles backup.");
+};
+
+$("backup-import-btn").onclick = () => {
+  closeMenus();
+  $("backup-file-input").click();
+};
+
+$("backup-file-input").onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const { importedCount, activeProfile } = store.importBackup(String(r.result));
+      loadProfileIntoEditor(activeProfile);
+      toast(`Imported ${importedCount} profile(s) from backup.`);
+    } catch (err) {
+      toast("Backup import failed: " + err.message, "error");
+    }
+  };
+  r.readAsText(f);
 };
 
 /* ---------------- Editor Actions & Shortcuts ---------------- */
@@ -707,16 +802,27 @@ const promptJdInput = $("prompt-jd-input");
 const promptOutput = $("prompt-output");
 
 function updatePromptModalText() {
-  promptOutput.value = buildTailoringPrompt({
+  const fn = promptMode === "cover" ? buildCoverLetterPrompt : buildTailoringPrompt;
+  promptOutput.value = fn({
     formatId: activeFormatId,
     currentJson: input.value,
     jobDescription: promptJdInput.value
   });
 }
 
+function setPromptMode(mode) {
+  promptMode = mode;
+  $("prompt-mode-resume").setAttribute("aria-selected", String(mode === "resume"));
+  $("prompt-mode-cover").setAttribute("aria-selected", String(mode === "cover"));
+  updatePromptModalText();
+}
+
+$("prompt-mode-resume").onclick = () => setPromptMode("resume");
+$("prompt-mode-cover").onclick = () => setPromptMode("cover");
+
 $("prompt-btn").onclick = () => {
   promptJdInput.value = lastJdText;
-  updatePromptModalText();
+  setPromptMode(promptMode);
   promptModal.showModal();
 };
 promptJdInput.addEventListener("input", () => {
@@ -929,8 +1035,98 @@ $("word-btn").onclick = handleWordExport;
 
 /* ---------------- UI Behaviours & Modals ---------------- */
 const guideModal = $("guide-modal");
+const guideDynamic = $("guide-dynamic");
+let guideSelectedId = "us";
+
+function renderCountryGuideDetails(countryId) {
+  if (!guideDynamic) return;
+  const profiles = Object.values(RESUME_FORMATS);
+  const selected =
+    RESUME_FORMATS[countryId] || RESUME_FORMATS[activeFormatId] || profiles[0];
+  guideSelectedId = selected.id;
+
+  const root = document.createElement("div");
+  root.style.display = "flex";
+  root.style.flexDirection = "column";
+  root.style.gap = "10px";
+
+  const tabs = document.createElement("div");
+  tabs.className = "guide-tabs";
+  profiles.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn sm" + (p.id === selected.id ? " active" : "");
+    btn.textContent = `${p.flag} ${p.label}`;
+    btn.onclick = () => renderCountryGuideDetails(p.id);
+    tabs.appendChild(btn);
+  });
+  root.appendChild(tabs);
+
+  const g = selected.guidance || {};
+  const card = document.createElement("div");
+  card.className = "guide-detail-card";
+
+  const head = document.createElement("div");
+  head.className = "guide-detail-head";
+  const titleWrap = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = `${selected.flag} ${selected.label} — ${selected.documentName} (${selected.page.size}, ${g.length || ""})`;
+  const meta = document.createElement("div");
+  meta.style.fontSize = "12px";
+  meta.style.color = "var(--muted)";
+  meta.textContent = `Spelling: ${g.spellingConvention || "English"} · Dates: ${g.dateFormat || "Month YYYY"} · Order: ${selected.sections.order.join(" → ")}`;
+  titleWrap.append(title, meta);
+
+  const applyBtn = document.createElement("button");
+  applyBtn.type = "button";
+  applyBtn.className = "btn sm primary";
+  applyBtn.textContent =
+    activeFormatId === selected.id ? "Currently Active" : `Apply ${selected.label} Format`;
+  applyBtn.disabled = activeFormatId === selected.id;
+  applyBtn.onclick = () => {
+    setActiveFormat(selected.id);
+    toast(`Applied ${selected.label} resume format.`);
+    guideModal.close();
+  };
+  head.append(titleWrap, applyBtn);
+  card.appendChild(head);
+
+  const grid = document.createElement("div");
+  grid.className = "guide-detail-grid";
+
+  const makeListCol = (headingText, items) => {
+    const col = document.createElement("div");
+    const h = document.createElement("strong");
+    h.textContent = headingText;
+    const ul = document.createElement("ul");
+    (items || []).slice(0, 5).forEach((txt) => {
+      const li = document.createElement("li");
+      li.textContent = txt;
+      ul.appendChild(li);
+    });
+    col.append(h, ul);
+    return col;
+  };
+
+  grid.append(
+    makeListCol("Generally Include", g.includeByDefault),
+    makeListCol("Generally Omit", g.generallyOmit),
+    makeListCol("Bullet & Editorial Style", g.bulletStyle),
+    makeListCol("Key Notes", g.notes)
+  );
+  card.appendChild(grid);
+  root.appendChild(card);
+
+  guideDynamic.replaceChildren(root);
+}
+
 if (guideModal && $("guide-btn")) {
-  $("guide-btn").onclick = () => guideModal.showModal();
+  $("guide-btn").onclick = () => {
+    renderCountryGuideDetails(
+      activeFormatId === "original" ? "india" : activeFormatId
+    );
+    guideModal.showModal();
+  };
   $("guide-close-btn").onclick = () => guideModal.close();
   $("guide-got-it-btn").onclick = () => guideModal.close();
   guideModal.addEventListener("click", (e) => {

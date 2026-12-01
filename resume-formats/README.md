@@ -85,10 +85,11 @@ The resume builder supports 7 distinct country profiles matching international r
 
 ## Interactive features & export choices
 
-- **Country Guide Modal:** Built-in interactive guide in the toolbar displaying the "Key Differences at a Glance" comparison matrix and ATS tips.
-- **Save Vector PDF (ATS):** Browser print with 100% selectable vector text and clickable links; suppresses photos and avatars for robot ATS parsers.
-- **Save Visual PDF:** Browser print with exact visual design including photos, avatars, and navy banners for human reviewers.
-- **Quick PDF (Raster):** Direct download via html2pdf matching preview dimensions.
+- **Interactive Country Guide Modal:** Built-in interactive guide in the toolbar with per-country tabs (`Generally Include`, `Generally Omit`, `Bullet Style`, `Notes`), one-click **Apply Format**, and the "Key Differences at a Glance" matrix.
+- **3-Tab Editor (`Form` | `JSON` | `ATS & JD`):** Edit visually via structured Form cards or directly in JSON, with multi-profile `localStorage` persistence, backup export/import, undo snapshots, and an in-browser Job Description Keyword Matcher + ATS Plain-Text Extraction Preview.
+- **ATS Clean vs. Visual Mode:** Toggle *ATS Clean* in the toolbar to suppress photos, placeholders, and decorative banners when printing a 100% selectable Vector PDF.
+- **Word (.docx) Export:** Generates editable `.docx` files respecting the active country's Letter or A4 page dimensions and margins (with `.doc` offline fallback).
+- **Spacing Density & Scale:** Switch between `Compact` / `Standard` / `Relaxed`, adjust font scale (`90%–110%`), or customize accent colors.
 - **Customization Preservation:** Source resume JSON schema remains canonical; custom headings, ordering, and user data are never mutated.
 
 ## AI Resume Workflow (ChatGPT / Claude / Gemini)

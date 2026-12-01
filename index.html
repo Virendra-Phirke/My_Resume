@@ -438,6 +438,10 @@
         <button class="btn icon sm" id="prompt-close-btn" type="button" aria-label="Close prompt builder"><svg class="i"><use href="#i-close" /></svg></button>
       </div>
       <div class="guide-dialog-body">
+        <div class="prompt-mode-tabs" role="tablist" aria-label="AI Prompt Type">
+          <button type="button" class="editor-tab" id="prompt-mode-resume" aria-selected="true">Tailor Resume JSON</button>
+          <button type="button" class="editor-tab" id="prompt-mode-cover" aria-selected="false">Write Cover Letter</button>
+        </div>
         <div class="form-field">
           <label for="prompt-jd-input">Target Job Description (optional — automatically injected with active country rules)</label>
           <textarea id="prompt-jd-input" class="jd-textarea" placeholder="Paste the Job Description here…"></textarea>

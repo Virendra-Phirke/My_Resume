@@ -18,9 +18,9 @@ import {
 } from "../src/utils.js";
 import { getPageSpec, lengthToPt, parseMargins, ptToDxa } from "../src/page-metrics.js";
 import { lint, evaluateCountryCompliance } from "../src/lint.js";
-import { analyzeJobDescription, analyzeBullets } from "../src/analyzer.js";
+import { analyzeJobDescription, analyzeBullets, extractAtsReadingOrder } from "../src/analyzer.js";
 import { createProfileStore } from "../src/storage.js";
-import { buildTailoringPrompt } from "../src/ai-prompt.js";
+import { buildTailoringPrompt, buildCoverLetterPrompt } from "../src/ai-prompt.js";
 
 test("all 7 country profiles resolve and unknown IDs fall back safely", () => {
   const ids = ["us", "uk", "canada", "australia", "germany", "uae", "india"];
@@ -211,4 +211,51 @@ test("index.html and src/app.js DOM IDs, SVG symbols, and stylesheet links resol
   cssLinks.forEach((rel) => {
     assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing stylesheet: ${rel}`);
   });
+});
+
+test("Phase 5: ATS reading order, cover letter prompt, and profile backup export/import", () => {
+  const doc = {
+    name: "Jane Doe",
+    subtitle: "Backend Engineer",
+    contact: { email: "jane@example.com", location: "Berlin, Germany" },
+    personalInfo: { Nationality: "Indian", "Visa Status": "EU Blue Card" },
+    summary: "Distributed systems engineer.",
+    experience: [{ role: "SWE", company: "Acme", dates: "2024", bullets: ["Scaled API 3x"] }],
+    custom: [{ heading: "Awards", rows: [{ label: "Hackathon", value: "1st Place" }], bullets: ["Won 2025"] }]
+  };
+
+  const atsText = extractAtsReadingOrder(doc, "uae");
+  assert.ok(atsText.includes("Jane Doe"));
+  assert.ok(atsText.includes("EU Blue Card"));
+  assert.ok(atsText.includes("AWARDS"));
+  assert.ok(atsText.includes("Hackathon: 1st Place"));
+
+  const clPrompt = buildCoverLetterPrompt({
+    formatId: "germany",
+    currentJson: JSON.stringify(doc),
+    jobDescription: "Looking for Go and Kubernetes engineer."
+  });
+  assert.ok(clPrompt.includes("COVER LETTER GUIDELINES"));
+  assert.ok(clPrompt.includes("Germany (Lebenslauf)"));
+  assert.ok(clPrompt.includes("Kubernetes"));
+
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v))
+  };
+  const s1 = createProfileStore('{"name":"Base"}', mockStorage);
+  s1.createProfile("Germany CV");
+  const backup = s1.exportAllBackup();
+
+  const mem2 = new Map();
+  const mockStorage2 = {
+    getItem: (k) => (mem2.has(k) ? mem2.get(k) : null),
+    setItem: (k, v) => mem2.set(k, String(v))
+  };
+  const s2 = createProfileStore('{"name":"Base"}', mockStorage2);
+  const result = s2.importBackup(backup, { replace: true });
+  assert.equal(result.importedCount, 2);
+  assert.equal(s2.listProfiles().length, 2);
+  assert.throws(() => s2.importBackup("{}"), /Invalid backup/);
 });
