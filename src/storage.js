@@ -205,6 +205,82 @@ export function createProfileStore(defaultJson, storage = getBrowserStorage()) {
     return updateActive({ json: defaultJson, isDefaultTemplate: true });
   }
 
+  /**
+   * Export all profiles and preferences as a portable JSON backup string.
+   */
+  function exportAllBackup() {
+    return JSON.stringify(
+      {
+        backupType: "resume-builder-profiles",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        activeId: state.activeId,
+        profiles: state.profiles
+      },
+      null,
+      2
+    );
+  }
+
+  /**
+   * Restore profiles from a portable JSON backup string.
+   * Merges or replaces profiles safely while validating structure.
+   */
+  function importBackup(rawJson, { replace = false } = {}) {
+    const parsed = JSON.parse(rawJson);
+    if (
+      !parsed ||
+      parsed.backupType !== "resume-builder-profiles" ||
+      !Array.isArray(parsed.profiles) ||
+      !parsed.profiles.length
+    ) {
+      throw new Error("Invalid backup file format.");
+    }
+
+    const sanitized = parsed.profiles
+      .filter((p) => p && typeof p === "object" && typeof p.json === "string")
+      .map((p, idx) => ({
+        id:
+          String(p.id || `imported_${Date.now()}_${idx}`),
+        name: String(p.name || `Imported Profile ${idx + 1}`),
+        json: p.json,
+        formatId: p.formatId || "original",
+        density: p.density || "standard",
+        exportMode: p.exportMode || "visual",
+        germanLang: p.germanLang || "en",
+        showGermanSignature: Boolean(p.showGermanSignature),
+        fontScale: Number(p.fontScale) || 100,
+        accentColor: p.accentColor || "",
+        isDefaultTemplate: false,
+        updatedAt: Date.now()
+      }));
+
+    if (!sanitized.length) {
+      throw new Error("No valid resume profiles found in backup.");
+    }
+
+    if (replace) {
+      state.profiles = sanitized;
+      state.activeId =
+        sanitized.find((p) => p.id === parsed.activeId)?.id || sanitized[0].id;
+    } else {
+      const existingIds = new Set(state.profiles.map((p) => p.id));
+      sanitized.forEach((p) => {
+        if (existingIds.has(p.id)) {
+          p.id = p.id + "_" + Math.random().toString(36).slice(2, 6);
+        }
+        state.profiles.push(p);
+      });
+      state.activeId = sanitized[0].id;
+    }
+
+    saveState(state);
+    return {
+      importedCount: sanitized.length,
+      activeProfile: getActiveProfile()
+    };
+  }
+
   // In-memory undo stack per session (up to 30 snapshots)
   const history = [];
   function pushSnapshot(jsonText) {
@@ -230,6 +306,8 @@ export function createProfileStore(defaultJson, storage = getBrowserStorage()) {
     renameProfile,
     deleteProfile,
     resetActiveToDefault,
+    exportAllBackup,
+    importBackup,
     pushSnapshot,
     undoSnapshot,
     canUndo,

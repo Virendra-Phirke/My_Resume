@@ -63,12 +63,37 @@
 /* Typography defaults for non-original layouts */
 .page[data-resume-format]:not([data-resume-format="original"]) {
   font-family: Arial, Helvetica, -apple-system, sans-serif;
-  font-size: 10pt;
+  font-size: calc(10pt * var(--resume-font-scale, 1));
   line-height: 1.28;
   color: #1f2937;
   box-sizing: border-box;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+.page[data-custom-accent="true"]:not([data-resume-format="original"]) {
+  --country-ink: var(--resume-custom-ink, #1F3864);
+}
+.page[data-custom-accent="true"] .r-name,
+.page[data-custom-accent="true"] .r-h,
+.page[data-custom-accent="true"] .r-tech,
+.page[data-custom-accent="true"] .r-github .gh,
+.page[data-custom-accent="true"] .r-cgpa-badge {
+  color: var(--resume-custom-ink, #1F3864);
+}
+.page[data-custom-accent="true"] .r-h {
+  border-bottom-color: var(--resume-custom-ink, #1F3864);
+}
+.page[data-custom-accent="true"] .r-banner--australia,
+.page[data-custom-accent="true"] .r-banner--uae {
+  background: var(--resume-custom-ink, #0d233a) !important;
+}
+.page[data-custom-accent="true"] .r-banner--australia .r-name,
+.page[data-custom-accent="true"] .r-banner--uae .r-name {
+  color: #ffffff;
+}
+.page[data-custom-accent="true"][data-resume-format="original"] {
+  font-size: calc(10pt * var(--resume-font-scale, 1));
 }
 
 /* Common contact item with SVG icon */
