@@ -1,0 +1,1032 @@
+/* ============================================================
+   RESUME PAGE – Original A4 .docx baseline + 7 country layouts
+   ============================================================ */
+.page {
+  width: var(--resume-page-width, 210mm);
+  min-height: var(--resume-page-height, 297mm);
+  background: #fff;
+  color: #333;
+  padding: var(--resume-page-padding, 43.15pt 57.6pt 39.6pt 57.6pt);
+  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.2207;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, .18);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Word spacing rule: gap between paragraphs = larger of (space-after, space-before) */
+.page .content {
+  display: flow-root;
+}
+
+.page .content > * {
+  margin: 0;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Spacing Density Presets */
+.page[data-density="compact"] {
+  font-size: 9.4pt;
+  line-height: 1.16;
+}
+.page[data-density="compact"] .r-h {
+  margin-top: 6.5pt !important;
+  margin-bottom: 3pt !important;
+}
+.page[data-density="compact"] .r-proj-item,
+.page[data-density="compact"] .r-exp-item {
+  margin-bottom: 4pt;
+}
+.page[data-density="compact"] .r-ul li {
+  margin-bottom: 1.2pt;
+  line-height: 1.24;
+}
+
+.page[data-density="relaxed"] {
+  font-size: 10.4pt;
+  line-height: 1.32;
+}
+.page[data-density="relaxed"] .r-h {
+  margin-top: 12pt !important;
+  margin-bottom: 6pt !important;
+}
+.page[data-density="relaxed"] .r-proj-item,
+.page[data-density="relaxed"] .r-exp-item {
+  margin-bottom: 8pt;
+}
+
+/* Typography defaults for non-original layouts */
+.page[data-resume-format]:not([data-resume-format="original"]) {
+  font-family: Arial, Helvetica, -apple-system, sans-serif;
+  font-size: 10pt;
+  line-height: 1.28;
+  color: #1f2937;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Common contact item with SVG icon */
+.r-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3.5pt 10pt;
+  font-size: 8.8pt;
+  line-height: 1.35;
+  color: #374151;
+  max-width: 100%;
+}
+
+.r-contact-row--sub {
+  margin-top: 2.5pt;
+}
+
+.r-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5pt;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.r-icon {
+  width: 10.5pt;
+  height: 10.5pt;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+  opacity: .85;
+}
+
+.r-contact-link {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-contact-link:hover {
+  text-decoration: underline;
+}
+
+/* Avatar placeholder & photo */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14pt;
+  margin-bottom: 6pt;
+}
+
+.profile-header-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  color: #94a3b8;
+  flex: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.profile-avatar-placeholder svg {
+  width: 65%;
+  height: 65%;
+  fill: currentColor;
+}
+
+.profile-avatar-placeholder.circle,
+.profile-photo.circle {
+  border-radius: 50%;
+}
+
+.profile-avatar-placeholder.square,
+.profile-photo.square {
+  border-radius: 6px;
+}
+
+.profile-photo {
+  width: 66px;
+  height: 66px;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid #cbd5e1;
+}
+
+/* Multi-column bullet skills grid (UK, Canada, Australia) */
+.r-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5pt 14pt;
+  list-style: none;
+  padding: 0;
+  margin: 2pt 0 4pt 0;
+}
+
+.r-skills-grid li {
+  position: relative;
+  padding-left: 12pt;
+  line-height: 1.34;
+  break-inside: avoid;
+  font-size: 9.6pt;
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
+}
+
+.r-skills-grid li::before {
+  content: "\2022";
+  position: absolute;
+  left: 3pt;
+  color: currentColor;
+  font-weight: bold;
+}
+
+/* USA Layout (Strict single-column ATS) */
+.page[data-resume-format="us"] {
+  --country-ink: #1F3864;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.page[data-resume-format="us"] .r-header-us {
+  margin-bottom: 7pt;
+  padding-bottom: 5pt;
+  border-bottom: 1.5pt solid var(--country-ink);
+}
+
+.page[data-resume-format="us"] .r-name {
+  text-align: left;
+  font-size: 21pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  letter-spacing: -.02em;
+  margin-bottom: 2pt !important;
+}
+
+.page[data-resume-format="us"] .r-subtitle {
+  font-size: 10pt;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4pt;
+}
+
+.page[data-resume-format="us"] .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--country-ink);
+  border-bottom: 1.5pt solid var(--country-ink);
+  padding-bottom: 2pt;
+  margin-top: 10pt !important;
+  margin-bottom: 4pt !important;
+}
+
+/* UK Layout (Single-column, British CV) */
+.page[data-resume-format="uk"] {
+  --country-ink: #1e3a8a;
+  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+}
+
+.page[data-resume-format="uk"] .r-header-uk {
+  margin-bottom: 7pt;
+  padding-bottom: 6pt;
+  border-bottom: 1pt solid #cbd5e1;
+}
+
+.page[data-resume-format="uk"] .r-name {
+  text-align: left;
+  font-size: 21pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2pt !important;
+}
+
+.page[data-resume-format="uk"] .r-subtitle {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: var(--country-ink);
+  margin-bottom: 4pt;
+}
+
+.page[data-resume-format="uk"] .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  border-bottom: 1pt solid #bfdbfe;
+  background: #f8fafc;
+  padding: 2.5pt 5pt;
+  border-left: 3pt solid var(--country-ink);
+  margin-top: 10pt !important;
+  margin-bottom: 5pt !important;
+}
+
+/* Canada Layout (Single-column, Forest Slate) */
+.page[data-resume-format="canada"] {
+  --country-ink: #0f4c5c;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.page[data-resume-format="canada"] .r-header-canada {
+  margin-bottom: 7pt;
+  padding-bottom: 6pt;
+  border-bottom: 1.5pt solid var(--country-ink);
+}
+
+.page[data-resume-format="canada"] .r-name {
+  text-align: left;
+  font-size: 21pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  margin-bottom: 2pt !important;
+}
+
+.page[data-resume-format="canada"] .r-subtitle {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: var(--country-ink);
+  margin-bottom: 4pt;
+}
+
+.page[data-resume-format="canada"] .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  border-bottom: 1pt solid #cbd5e1;
+  padding-bottom: 2pt;
+  margin-top: 10pt !important;
+  margin-bottom: 5pt !important;
+}
+
+/* Australia Layout (Navy Top Banner + Single Column) */
+.page[data-resume-format="australia"] {
+  --country-ink: #0d233a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.r-banner--australia {
+  background: #0d233a !important;
+  color: #ffffff !important;
+  padding: 13pt 16pt;
+  border-radius: 3pt;
+  margin-bottom: 10pt;
+}
+
+.r-banner--australia .r-name {
+  text-align: left;
+  font-size: 20pt;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2pt !important;
+}
+
+.r-banner--australia .r-subtitle {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #93c5fd;
+  margin-bottom: 6pt;
+}
+
+.r-banner--australia .r-contact-row {
+  color: #e2e8f0;
+}
+
+.r-banner--australia .r-contact-link {
+  color: #93c5fd;
+}
+
+.page[data-resume-format="australia"] .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  border-bottom: 1.5pt solid var(--country-ink);
+  padding-bottom: 2.5pt;
+  margin-top: 10pt !important;
+  margin-bottom: 5pt !important;
+}
+
+.r-referees-box {
+  margin-top: 6pt;
+  font-size: 9.5pt;
+  font-style: italic;
+  color: #4b5563;
+}
+
+/* Germany Layout (Two-Column Sidebar Layout) */
+.page[data-resume-format="germany"] {
+  --country-ink: #1e293b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.r-two-column--germany {
+  display: flex;
+  gap: 14pt;
+  align-items: stretch;
+  width: 100%;
+}
+
+.r-two-column--germany .r-col-sidebar {
+  width: 32%;
+  flex: 0 0 32%;
+  min-width: 0;
+  background: #f1f4f8;
+  border-right: 1px solid #d9e2ec;
+  border-radius: 3pt;
+  padding: 12pt 10pt;
+  box-sizing: border-box;
+  color: #334155;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-two-column--germany .r-col-main {
+  width: 68%;
+  flex: 1 1 68%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+.r-germany-photo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8pt;
+}
+
+.r-germany-photo {
+  width: 76px;
+  height: 76px;
+  border-radius: 6px;
+}
+
+.r-two-column--germany .r-name {
+  text-align: center;
+  font-size: 14pt;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+  margin-bottom: 2pt !important;
+  overflow-wrap: break-word;
+}
+
+.r-two-column--germany .r-subtitle {
+  text-align: center;
+  font-size: 9pt;
+  color: #64748b;
+  margin-bottom: 10pt;
+  overflow-wrap: break-word;
+}
+
+.r-sidebar-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6pt;
+  font-size: 8.5pt;
+  line-height: 1.35;
+  margin-bottom: 12pt;
+  border-bottom: 1px solid #d8e2ec;
+  padding-bottom: 10pt;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.r-sidebar-contact .r-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 5pt;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.r-sidebar-contact .r-icon {
+  margin-top: 1.5pt;
+}
+
+.r-sidebar-heading {
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 2pt;
+  margin: 8pt 0 4pt;
+  overflow-wrap: break-word;
+  break-after: avoid;
+}
+
+.r-sidebar-lang {
+  font-size: 8.6pt;
+  line-height: 1.34;
+  margin-bottom: 3.5pt;
+  overflow-wrap: break-word;
+}
+
+.r-two-column--germany .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 1pt solid #cbd5e1;
+  padding-bottom: 2pt;
+  margin-top: 9pt !important;
+  margin-bottom: 4pt !important;
+}
+
+.r-two-column--germany .r-h:first-child {
+  margin-top: 0 !important;
+}
+
+.r-signature-line {
+  margin-top: 14pt;
+  padding-top: 6pt;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16pt;
+  font-size: 8.8pt;
+  color: #475569;
+  break-inside: avoid;
+}
+
+.r-signature-line .sig-rule {
+  min-width: 140pt;
+  border-top: 1px solid #64748b;
+  padding-top: 2pt;
+  text-align: center;
+}
+
+/* UAE Layout (Navy Top Banner + Two-Column Body) */
+.page[data-resume-format="uae"] {
+  --country-ink: #14243b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.r-banner--uae {
+  background: #14243b !important;
+  color: #ffffff !important;
+  padding: 12pt 14pt;
+  border-radius: 3pt;
+  display: flex;
+  align-items: center;
+  gap: 13pt;
+  margin-bottom: 11pt;
+}
+
+.r-uae-photo {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.r-banner--uae-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.r-banner--uae .r-name {
+  text-align: left;
+  font-size: 19pt;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 1pt !important;
+}
+
+.r-banner--uae .r-subtitle {
+  font-size: 10pt;
+  font-weight: 600;
+  color: #fde68a;
+  margin-bottom: 4pt;
+}
+
+.r-banner--uae .r-contact-row {
+  color: #cbd5e1;
+}
+
+.r-banner--uae .r-contact-link {
+  color: #fde68a;
+}
+
+.r-two-column--uae {
+  display: flex;
+  gap: 12pt;
+  align-items: stretch;
+  width: 100%;
+}
+
+.r-two-column--uae .r-col-sidebar {
+  width: 32%;
+  flex: 0 0 32%;
+  min-width: 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 9pt 8pt;
+  box-sizing: border-box;
+  color: #334155;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-two-column--uae .r-col-main {
+  width: 68%;
+  flex: 1 1 68%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+.r-personal-info-card {
+  margin-bottom: 10pt;
+}
+
+.r-personal-info-item {
+  font-size: 8.5pt;
+  line-height: 1.35;
+  margin-bottom: 3.5pt;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-personal-info-item b {
+  color: #0f172a;
+}
+
+.r-two-column--uae .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 1pt solid #cbd5e1;
+  padding-bottom: 2pt;
+  margin-top: 9pt !important;
+  margin-bottom: 4pt !important;
+}
+
+.r-two-column--uae .r-h:first-child {
+  margin-top: 0 !important;
+}
+
+/* India Layout (Photo on Right + Single Column Structured Body) */
+.page[data-resume-format="india"] {
+  --country-ink: #1F3864;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.r-header-india {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12pt;
+  padding-bottom: 6pt;
+  border-bottom: 1.5pt solid var(--country-ink);
+  margin-bottom: 8pt;
+}
+
+.r-header-india-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.r-header-india .r-name {
+  text-align: left;
+  font-size: 21pt;
+  font-weight: 700;
+  color: var(--country-ink);
+  margin-bottom: 1pt !important;
+}
+
+.r-header-india .r-subtitle {
+  font-size: 10pt;
+  font-weight: 600;
+  color: var(--country-ink);
+  margin-bottom: 4pt;
+}
+
+.r-header-india .r-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4pt 10pt;
+  font-size: 8.8pt;
+  color: #374151;
+}
+
+.r-india-photo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 1.5pt solid var(--country-ink);
+}
+
+.page[data-resume-format="india"] .r-h {
+  font-size: 10.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: var(--country-ink);
+  border-bottom: 1.5pt solid var(--country-ink);
+  padding-bottom: 2pt;
+  margin-top: 10pt !important;
+  margin-bottom: 4pt !important;
+}
+
+.r-cgpa-badge {
+  display: inline-block;
+  font-weight: 700;
+  color: #1F3864;
+  margin-left: 4pt;
+}
+
+/* Responsive wrap for Germany & UAE on small mobile screens */
+@media screen and (max-width: 760px) {
+  .r-two-column--germany,
+  .r-two-column--uae {
+    flex-direction: column !important;
+  }
+
+  .r-two-column--germany .r-col-sidebar,
+  .r-two-column--uae .r-col-sidebar {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+    margin-bottom: 12pt;
+  }
+
+  .r-two-column--germany .r-col-main,
+  .r-two-column--uae .r-col-main {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+    padding-left: 0 !important;
+  }
+}
+
+.r-name {
+  text-align: center;
+  font-weight: 700;
+  font-size: 18pt;
+  color: #1F3864;
+  margin-bottom: 1.25pt !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-contact {
+  text-align: center;
+  font-size: 9pt;
+  margin-bottom: 4.5pt !important;
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-contact .blue {
+  color: #1F3864;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-h {
+  font-weight: 700;
+  font-size: 11pt;
+  color: #1F3864;
+  border-bottom: .75pt solid #1F3864;
+  padding-bottom: 2pt;
+  margin-top: 9.5pt !important;
+  margin-bottom: 4.5pt !important;
+  break-after: avoid;
+  overflow-wrap: break-word;
+}
+
+.r-summary {
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.34;
+  margin-bottom: 3pt !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-skill {
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.34;
+  margin-bottom: 1.5pt !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-skill:last-of-type {
+  margin-bottom: 2.5pt !important;
+}
+
+.r-skill b {
+  color: #000;
+  font-weight: 700;
+}
+
+.r-proj-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.5pt 8pt;
+  font-weight: 700;
+  font-size: 10.5pt;
+  color: #000;
+  margin-top: 7pt !important;
+  margin-bottom: 1.5pt !important;
+  break-after: avoid;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-proj-title .link {
+  font-weight: 400;
+  font-size: 9.3pt;
+  color: #1F3864;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-tech {
+  font-style: italic;
+  font-size: 9.5pt;
+  color: #1F3864;
+  margin-bottom: 3pt !important;
+  break-after: avoid;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.3;
+}
+
+.r-edu-top.exp {
+  margin-top: 7.5pt !important;
+  break-after: avoid;
+}
+
+.r-edu-sub.exp {
+  margin-bottom: 3pt !important;
+  break-after: avoid;
+}
+
+.r-skill,
+.r-summary,
+.r-github,
+.page a {
+  overflow-wrap: anywhere;
+}
+
+.r-ul {
+  list-style: none;
+  padding: 0;
+  margin: 2pt 0;
+}
+
+.r-ul li {
+  position: relative;
+  padding-left: 15.8pt;
+  margin-bottom: 2pt;
+  break-inside: avoid;
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.34;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-ul li::before {
+  content: "\2022";
+  position: absolute;
+  left: 4.3pt;
+  top: 0;
+}
+
+.r-ul.bold li {
+  font-weight: 700;
+  color: #000;
+}
+
+.r-edu-top,
+.r-edu-sub {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1.5pt 8pt;
+  min-width: 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.r-edu-top {
+  margin-bottom: .5pt !important;
+}
+
+.r-edu-sub {
+  font-style: italic;
+  margin-bottom: 2pt !important;
+}
+
+.page[data-resume-format="original"] .r-edu-top,
+.page[data-resume-format="original"] .r-edu-sub {
+  width: 100%;
+  max-width: 451.3pt;
+}
+
+.r-edu-top > span:first-child,
+.r-edu-sub > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.r-edu-top > span:last-child,
+.r-edu-sub > span:last-child {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.r-edu-top .deg {
+  font-weight: 700;
+  color: #000;
+}
+
+.r-edu-sub b {
+  font-weight: 700;
+  color: #000;
+}
+
+/* Semantic Block Containers with Strict Page-Break Protection */
+.r-section-block {
+  margin-bottom: 3pt;
+  break-inside: auto;
+}
+
+.r-item-block,
+.r-proj-item,
+.r-exp-item,
+.r-edu-item,
+.r-cert-block,
+.r-skills-block,
+.r-lang-block,
+.r-custom-block,
+.r-personal-info-card {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+
+.r-proj-item {
+  margin-bottom: 6pt;
+}
+
+.r-proj-item:last-child {
+  margin-bottom: 1.5pt;
+}
+
+.r-exp-item {
+  margin-bottom: 6pt;
+}
+
+.r-exp-item:last-child {
+  margin-bottom: 1.5pt;
+}
+
+.r-edu-item {
+  margin-bottom: 5pt;
+}
+
+.r-edu-item:last-child {
+  margin-bottom: 1.5pt;
+}
+
+.r-h + .r-item-block,
+.r-h + .r-summary {
+  break-before: avoid !important;
+  page-break-before: avoid !important;
+}
+
+.r-github {
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.34;
+  margin-bottom: 2pt !important;
+  overflow-wrap: break-word;
+}
+
+.r-github .gh {
+  font-weight: 700;
+  color: #1F3864;
+}
+
+.r-lang {
+  line-height: 1.34;
+  margin-bottom: .5pt !important;
+  overflow-wrap: break-word;
+}
+
+.r-lang b {
+  color: #000;
+}
+
+/* Page-break protection rules */
+.r-h,
+.r-proj-title,
+.r-tech,
+.r-edu-top,
+.r-edu-sub,
+.r-banner,
+.r-banner--australia,
+.r-banner--uae,
+.r-header-india,
+.profile-header {
+  break-after: avoid !important;
+  page-break-after: avoid !important;
+}
+
+/* ATS Clean Export Mode: hides photos, avatars, and decorative banners when enabled */
+:root[data-export-mode="ats"] .profile-photo,
+:root[data-export-mode="ats"] .profile-avatar-placeholder,
+:root[data-export-mode="ats"] .r-germany-photo-wrap {
+  display: none !important;
+}
+
+:root[data-export-mode="ats"] .r-banner--australia,
+:root[data-export-mode="ats"] .r-banner--uae {
+  background: transparent !important;
+  color: #0f172a !important;
+  border-bottom: 1.5pt solid #1F3864 !important;
+  padding: 0 0 6pt 0 !important;
+  border-radius: 0 !important;
+}
+
+:root[data-export-mode="ats"] .r-banner--australia .r-name,
+:root[data-export-mode="ats"] .r-banner--uae .r-name {
+  color: #1F3864 !important;
+}
+
+:root[data-export-mode="ats"] .r-banner--australia .r-subtitle,
+:root[data-export-mode="ats"] .r-banner--uae .r-subtitle,
+:root[data-export-mode="ats"] .r-banner--australia .r-contact-row,
+:root[data-export-mode="ats"] .r-banner--uae .r-contact-row,
+:root[data-export-mode="ats"] .r-banner--australia .r-contact-link,
+:root[data-export-mode="ats"] .r-banner--uae .r-contact-link {
+  color: #374151 !important;
+}

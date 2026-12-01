@@ -34,12 +34,14 @@ export function getResumeFormat(id = DEFAULT_RESUME_FORMAT) {
  * The input profile is never mutated; explicit section order and custom
  * headings override country defaults.
  */
-export function resolveResumePresentation(resumeData, formatId) {
+export function resolveResumePresentation(resumeData, formatId, options = {}) {
   const source =
     resumeData && typeof resumeData === "object" && !Array.isArray(resumeData)
       ? resumeData
       : {};
   const format = getResumeFormat(formatId);
+  const useGermanHeadings =
+    options && options.localeVariant === "de" && format.sections.headingsDE;
 
   const baselineHeadings = {
     summary: "PROFESSIONAL SUMMARY",
@@ -78,6 +80,7 @@ export function resolveResumePresentation(resumeData, formatId) {
           : [...format.sections.order],
       headings: {
         ...format.sections.headings,
+        ...(useGermanHeadings ? format.sections.headingsDE : {}),
         ...customHeadings
       }
     }

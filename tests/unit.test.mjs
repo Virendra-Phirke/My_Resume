@@ -1,0 +1,214 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+import { RESUME_FORMATS, RESUME_FORMAT_OPTIONS } from "../resume-formats/registry.js";
+import {
+  getResumeFormat,
+  resolveResumePresentation,
+  getFormatGuidanceSummary
+} from "../resume-formats/shared/normalize-profile.js";
+import {
+  cleanJsonText,
+  parseJsonRelaxed,
+  formatResumeJSON,
+  getFlatSkills,
+  sanitizeUrl
+} from "../src/utils.js";
+import { getPageSpec, lengthToPt, parseMargins, ptToDxa } from "../src/page-metrics.js";
+import { lint, evaluateCountryCompliance } from "../src/lint.js";
+import { analyzeJobDescription, analyzeBullets } from "../src/analyzer.js";
+import { createProfileStore } from "../src/storage.js";
+import { buildTailoringPrompt } from "../src/ai-prompt.js";
+
+test("all 7 country profiles resolve and unknown IDs fall back safely", () => {
+  const ids = ["us", "uk", "canada", "australia", "germany", "uae", "india"];
+  assert.equal(RESUME_FORMAT_OPTIONS.length, ids.length);
+  for (const id of ids) {
+    const fmt = getResumeFormat(id);
+    assert.equal(fmt.id, id);
+    assert.ok(fmt.page.width);
+    assert.ok(fmt.sections.order.length > 0);
+  }
+  const fallback = getResumeFormat("nonexistent-country");
+  assert.equal(fallback.id, "india");
+});
+
+test("resolveResumePresentation does not mutate source JSON and respects overrides", () => {
+  const original = {
+    name: "Jane Doe",
+    order: ["projects", "skills"],
+    headings: {
+      summary: "PROFESSIONAL SUMMARY", // baseline => overridden by country default
+      skills: "MY CUSTOM STACK" // custom => preserved
+    }
+  };
+  const snapshot = JSON.stringify(original);
+  const res = resolveResumePresentation(original, "uk");
+
+  assert.equal(JSON.stringify(original), snapshot);
+  assert.deepEqual(res.data.order, ["projects", "skills"]);
+  assert.equal(res.data.headings.summary, "Personal Profile");
+  assert.equal(res.data.headings.skills, "MY CUSTOM STACK");
+});
+
+test("resolveResumePresentation applies German headingsDE when localeVariant is 'de'", () => {
+  const res = resolveResumePresentation({ name: "Max Mustermann" }, "germany", {
+    localeVariant: "de"
+  });
+  assert.equal(res.data.headings.experience, "Berufserfahrung");
+  assert.equal(res.data.headings.education, "Ausbildung");
+  assert.equal(res.data.headings.languages, "Sprachkenntnisse");
+});
+
+test("utils: JSON cleaning, relaxed parsing, formatting, skill flattening, URL sanitization", () => {
+  const raw = '```json\n{"name":"Alex","skills":{"Lang":"Python, TypeScript"},}\n```';
+  assert.ok(cleanJsonText(raw).startsWith('{"name"'));
+  const { data } = parseJsonRelaxed(raw);
+  assert.equal(data.name, "Alex");
+  assert.deepEqual(getFlatSkills(data.skills), ["Python", "TypeScript"]);
+  assert.ok(formatResumeJSON(data).includes('\n\n  "skills":'));
+  assert.equal(sanitizeUrl("javascript:alert(1)"), null);
+  assert.equal(sanitizeUrl("https://example.com"), "https://example.com");
+  assert.equal(sanitizeUrl("mailto:test@example.com"), "mailto:test@example.com");
+});
+
+test("page-metrics: Letter vs A4 dimensions, margins, and printable height", () => {
+  assert.equal(Math.round(lengthToPt("8.5in")), 612);
+  assert.deepEqual(parseMargins("1in 0.5in"), [72, 36, 72, 36]);
+  assert.equal(ptToDxa(72), 1440);
+
+  const usSpec = getPageSpec("us");
+  assert.equal(usSpec.size, "Letter");
+  assert.equal(usSpec.dxa.width, 12240);
+  assert.equal(usSpec.dxa.height, 15840);
+  assert.ok(usSpec.printableHeightPt < usSpec.heightPt);
+
+  const origSpec = getPageSpec("original");
+  assert.equal(origSpec.size, "A4");
+  assert.equal(origSpec.dxa.width, 11906);
+  assert.equal(origSpec.dxa.height, 16838);
+});
+
+test("lint: accepts object-form skills and evaluates country compliance", () => {
+  const doc = {
+    name: "Test User",
+    contact: { email: "a@b.com", phone: "123456", linkedin: "li" },
+    skills: { Frontend: "React, TypeScript" },
+    education: [{ degree: "B.E.", grade: "8.5" }]
+  };
+  assert.deepEqual(lint(doc), []);
+
+  const bad = { ...doc, skils: [], experience: "not-an-array" };
+  const warns = lint(bad);
+  assert.equal(warns.length, 2);
+
+  const usCheck = evaluateCountryCompliance(doc, "us", {
+    hasPhoto: true,
+    estimatedPages: 2,
+    exportMode: "visual"
+  });
+  assert.ok(usCheck.warn.some((w) => w.includes("1 page")));
+  assert.ok(usCheck.warn.some((w) => w.includes("omits photos")));
+});
+
+test("analyzer: matches JD keywords and counts quantified action bullets", () => {
+  const doc = {
+    summary: "Full stack engineer experienced with React.js, TypeScript, and PostgreSQL.",
+    skills: [{ label: "Tech", value: "React.js, TypeScript, Node.js, PostgreSQL" }],
+    experience: [
+      {
+        role: "SWE",
+        bullets: [
+          "Built REST APIs reducing latency by 40% across 10k+ users.",
+          "Worked on general tasks."
+        ]
+      }
+    ]
+  };
+  const bStats = analyzeBullets(doc);
+  assert.equal(bStats.total, 2);
+  assert.equal(bStats.actionVerbCount, 1);
+  assert.equal(bStats.quantifiedCount, 1);
+
+  const jd = "Looking for React.js, TypeScript, PostgreSQL, Docker, and Kubernetes experience.";
+  const match = analyzeJobDescription(doc, jd);
+  assert.equal(match.hasJD, true);
+  assert.ok(match.matched.includes("react.js"));
+  assert.ok(match.matched.includes("typescript"));
+  assert.ok(match.missing.includes("docker"));
+  assert.ok(match.score > 0 && match.score < 100);
+});
+
+test("storage: preserves user edits when default template updates and manages profiles", () => {
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v))
+  };
+
+  const store1 = createProfileStore('{"name":"Original"}', mockStorage);
+  store1.updateActive({ json: '{"name":"User Edited"}', formatId: "us" });
+
+  // Simulate template changing on disk: user edits must NOT be wiped
+  const store2 = createProfileStore('{"name":"Updated Default v2"}', mockStorage);
+  assert.equal(store2.getActiveProfile().json, '{"name":"User Edited"}');
+  assert.equal(store2.getActiveProfile().formatId, "us");
+  assert.equal(store2.hasNewerDefaultTemplate(), true);
+
+  const p2 = store2.createProfile("Germany Role");
+  assert.equal(store2.listProfiles().length, 2);
+  store2.renameProfile(p2.id, "Berlin SWE");
+  assert.equal(store2.getActiveProfile().name, "Berlin SWE");
+  assert.equal(store2.deleteProfile(p2.id), true);
+  assert.equal(store2.listProfiles().length, 1);
+
+  // Undo snapshot check
+  store2.pushSnapshot('{"name":"v1"}');
+  store2.pushSnapshot('{"name":"v2"}');
+  assert.equal(store2.canUndo(), true);
+  assert.equal(store2.undoSnapshot(), '{"name":"v1"}');
+});
+
+test("ai-prompt: injects active country guidance and JD", () => {
+  const summary = getFormatGuidanceSummary("germany");
+  assert.ok(summary.includes("Germany"));
+  const prompt = buildTailoringPrompt({
+    formatId: "germany",
+    currentJson: '{"name":"Max"}',
+    jobDescription: "Senior TypeScript Engineer"
+  });
+  assert.ok(prompt.includes("Germany (Lebenslauf)"));
+  assert.ok(prompt.includes("Senior TypeScript Engineer"));
+});
+
+test("index.html and src/app.js DOM IDs, SVG symbols, and stylesheet links resolve cleanly", () => {
+  const rootDir = path.resolve(import.meta.dirname, "..");
+  const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const app = fs.readFileSync(path.join(rootDir, "src", "app.js"), "utf8");
+  const renderer = fs.readFileSync(path.join(rootDir, "src", "renderer.js"), "utf8");
+
+  const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  const usedIds = [...app.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]);
+  const missingIds = [...new Set(usedIds)].filter(
+    (id) => !ids.has(id) && id !== "dynamic-page-rule"
+  );
+  assert.deepEqual(missingIds, []);
+
+  // Verify every SVG symbol referenced via #i-... exists in index.html
+  const symbols = new Set([...html.matchAll(/<symbol id="(i-[^"]+)"/g)].map((m) => m[1]));
+  const usedIcons = [
+    ...[...html.matchAll(/href="#(i-[^"]+)"/g)].map((m) => m[1]),
+    ...[...renderer.matchAll(/createContactItem\("(i-[^"]+)"/g)].map((m) => m[1])
+  ];
+  const missingIcons = [...new Set(usedIcons)].filter((icon) => !symbols.has(icon));
+  assert.deepEqual(missingIcons, []);
+
+  // Verify linked stylesheets exist on disk
+  const cssLinks = [...html.matchAll(/href="\.\/(src\/styles\/[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(cssLinks.length, 3);
+  cssLinks.forEach((rel) => {
+    assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing stylesheet: ${rel}`);
+  });
+});
